@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="DingDongJi biomedical research preset">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d2f52"/>
+      <stop offset="1" stop-color="#164b7a"/>
+    </linearGradient>
+  </defs>
+  <rect x="8" y="8" width="240" height="240" rx="56" fill="url(#bg)"/>
+  <path d="M128 34l12.2 24.7 27.3 4-19.8 19.2 4.7 27.1L128 96.3l-24.4 12.7 4.7-27.1-19.8-19.2 27.3-4z" fill="#e5484d"/>
+  <path d="M46 168h36l16-42 24 72 22-52 14 22h52" fill="none" stroke="#7fe3b0" stroke-width="11" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="206" cy="168" r="7" fill="#7fe3b0"/>
+</svg>

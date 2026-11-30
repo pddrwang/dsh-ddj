@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="DingDongJi research workbench">
+  <rect x="10" y="10" width="236" height="236" rx="58" fill="#102a46"/>
+  <rect x="34" y="34" width="188" height="188" rx="34" fill="none" stroke="#4f7ea8" stroke-width="6"/>
+  <path d="M52 152h34l16-44 22 78 20-58 14 24h46" fill="none" stroke="#7fe3b0" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="72" cy="86" r="9" fill="#e5484d"/>
+</svg>

@@ -1,0 +1,2 @@
+# 本技能脚本仅用 Python 标准库（argparse/json/math/typing），无需第三方依赖。
+# 保留本文件以兼容 SKILL.md 中的 `pip install -r requirements.txt` 步骤。

@@ -1,0 +1,118 @@
+{
+ "note": "MCP 单一事实源：命令/参数/env/启用状态都在这里维护；${DDJ_ROOT} 在构建时替换为绝对路径。enabledInPreset=false 表示保留在 ~/ddj/.mcp.json 但不注入 agent preset。",
+ "servers": [
+  {
+   "serverName": "ai4scholar",
+   "command": "node",
+   "args": [
+    "${DDJ_ROOT}/tools/mcp-bridge.mjs",
+    "--venv",
+    "mcp-py312",
+    "--module",
+    "ai4scholar_mcp.server"
+   ],
+   "enabledInPreset": true
+  },
+  {
+   "serverName": "elsevier-scopus",
+   "command": "node",
+   "args": [
+    "${DDJ_ROOT}/tools/mcp-bridge.mjs",
+    "--venv",
+    "mcp-py312",
+    "--script",
+    "${DDJ_ROOT}/mcp-servers/elsevier-scopus/server.py"
+   ],
+   "enabledInPreset": true
+  },
+  {
+   "serverName": "wos-clarivate",
+   "command": "node",
+   "args": [
+    "${DDJ_ROOT}/tools/mcp-bridge.mjs",
+    "--venv",
+    "mcp-py312",
+    "--script",
+    "${DDJ_ROOT}/mcp-servers/wos-clarivate/server.py"
+   ],
+   "enabledInPreset": true
+  },
+  {
+   "serverName": "cnki",
+   "command": "node",
+   "args": [
+    "${DDJ_ROOT}/tools/mcp-bridge.mjs",
+    "--venv",
+    "cnki-mcp",
+    "--module",
+    "cnki_mcp",
+    "--env",
+    "CNKI_BROWSER_BACKEND=ego",
+    "--env",
+    "NO_PROXY=cnki.net,*.cnki.net"
+   ],
+   "enabledInPreset": true
+  },
+  {
+   "serverName": "pubmed",
+   "command": "node",
+   "args": [
+    "${DDJ_ROOT}/tools/mcp-bridge.mjs",
+    "--exec",
+    "npx",
+    "--",
+    "-y",
+    "@cyanheads/pubmed-mcp-server@2.12.0"
+   ],
+   "enabledInPreset": true,
+   "note": "PubMed/Europe PMC/PMC 全文检索（12 tools，免 key；可选 NCBI_API_KEY 提升限速）"
+  },
+  {
+   "serverName": "paper-search",
+   "command": "node",
+   "args": [
+    "${DDJ_ROOT}/tools/mcp-bridge.mjs",
+    "--exec",
+    "paper-search-mcp:paper-search-mcp"
+   ],
+   "enabledInPreset": true,
+   "note": "多源检索+预印本+OA 下载（57 tools；依赖 ~/ddj/venvs/paper-search-mcp 且 mcp<2）"
+  },
+  {
+   "serverName": "open-targets",
+   "transport": "streamable-http",
+   "url": "https://mcp.platform.opentargets.org/mcp",
+   "enabledInPreset": true,
+   "note": "Open Targets Platform 公共 HTTP MCP（5 tools：靶点/疾病/实体检索与 GraphQL 查询），免 key"
+  },
+  {
+   "serverName": "ego-browser",
+   "command": "node",
+   "args": [
+    "${DDJ_ROOT}/skills/ego-browser/scripts/ego-mcp-server.mjs"
+   ],
+   "enabledInPreset": true,
+   "env": {
+    "EGO_BROWSER_BIN": "${HOME}/.local/bin/ego-browser"
+   },
+   "note": "ego lite 浏览器控制（唯一浏览器路径）：ego_browser_run 通过 ego-browser nodejs 执行页面脚本；需先完成 ego lite 首次 onboarding"
+  }
+ ],
+ "retired": [
+  {
+   "serverName": "safari",
+   "date": "2026-11-25",
+   "reason": "浏览器补丁型服务器：存在理由（绕过 CDC/Census 反爬）已消失（curl 直取 CDC 200），唯一残留场景 census.gov 自身 download 实测失败；19 域名白名单非通用浏览器。浏览器路径改由 ego-browser 承担。"
+  },
+  {
+   "serverName": "biomed-supplementary",
+   "date": "2026-11-25",
+   "reason": "4 个工具零独占：EuropePMC→pubmed.pubmed_europepmc_search、OpenAlex→paper-search.search_openalex、ClinicalTrials→clinicaltrials-skill、Cochrane 实测 HTTP 403 失效。"
+  },
+  {
+   "serverName": "english-literature-db",
+   "date": "2026-11-25",
+   "reason": "纯二手封装：旗舰 search_literature 的 WoS 子源 HTTP 400、S2 计数失真、grand_total 为各库 total 直接相加（假去重）；子工具均被 pubmed/ai4scholar/elsevier-scopus/wos-clarivate 覆盖。"
+  }
+ ]
+}

@@ -1,0 +1,48 @@
+{
+  "name": "@local/dsh-ddj-workbench",
+  "version": "0.7.1",
+  "private": true,
+  "description": "叮咚鸡研究工作台 for DSH Desktop: the VS Code workbench ported into a native DSH main panel, with a loopback API bridge to the biomed control plane.",
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "AUDIT.md",
+    "build.mjs",
+    "check.mjs",
+    "src/**"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/pddrwang"
+    },
+    {
+      "type": "individual",
+      "url": "https://afdian.net/a/pddrwang"
+    },
+    {
+      "type": "other",
+      "url": "https://github.com/pddrwang/dingdongji#%E6%94%AF%E6%8C%81%E5%8F%AE%E5%92%9A%E9%B8%A1"
+    }
+  ]
+}

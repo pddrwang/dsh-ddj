@@ -1,0 +1,167 @@
+{
+  "tool": "ddj-citation-index-check v1.0.0",
+  "collected_at_utc": "2026-11-25T01:43:35Z",
+  "input": {
+    "pmid": "43067992",
+    "doi": "",
+    "pmcid": ""
+  },
+  "resolved_ids": {
+    "pmid": "43067992",
+    "doi": "10.1089/aut.2024.0261",
+    "pmcid": "PMC13788304"
+  },
+  "id_converter": {
+    "ok": true,
+    "http_status": 200,
+    "requested": "43067992",
+    "warnings": [],
+    "record": {
+      "pmid": 43067992,
+      "doi": "10.1089/aut.2024.0261",
+      "pmcid": "PMC13788304"
+    }
+  },
+  "keys_present": {
+    "ELSEVIER_API_KEY": true,
+    "WOS_API_KEY": true
+  },
+  "status_semantics": {
+    "indexed": "接口正常应答且明确命中",
+    "not_indexed": "接口正常应答、查询语法被接受、且明确 0 命中",
+    "unknown": "缺 key / 权限不足 / 限速 / 接口报错 / 语法被拒 / 结果无法解析 —— 不得记为未收录"
+  },
+  "summary": {
+    "indexed": 5,
+    "not_indexed": 2,
+    "unknown": 0,
+    "sources_checked": 7
+  },
+  "results": [
+    {
+      "source": "pubmed",
+      "label": "PubMed",
+      "status": "indexed",
+      "status_zh": "收录",
+      "http_status": 200,
+      "hit_id": "PMID:43067992",
+      "title": "Autism Knowledge Matters: Perceptions of an Autistic Employee's Competency and Attitudes Toward Workplace Social Inclusion.",
+      "evidence_url": "https://pubmed.ncbi.nlm.nih.gov/43067992/",
+      "query": "esearch term=43067992[uid]",
+      "reason": "esearch 返回 count=1（检索式被接受）",
+      "checked_at_utc": "2026-11-25T01:43:01Z"
+    },
+    {
+      "source": "europepmc",
+      "label": "Europe PMC",
+      "status": "indexed",
+      "status_zh": "收录",
+      "http_status": 200,
+      "hit_id": "MED:43067992",
+      "title": "Autism Knowledge Matters: Perceptions of an Autistic Employee's Competency and Attitudes Toward Workplace Social Inclusion.",
+      "evidence_url": "https://europepmc.org/article/MED/43067992",
+      "query": "EXT_ID:43067992 AND SRC:MED",
+      "reason": "hitCount=1（SRC:MED 限定）",
+      "checked_at_utc": "2026-11-25T01:43:22Z",
+      "extra": {
+        "query_primary": "EXT_ID:43067992 AND SRC:MED",
+        "hitCount_primary": 1
+      }
+    },
+    {
+      "source": "scopus",
+      "label": "Scopus",
+      "status": "not_indexed",
+      "status_zh": "未收录",
+      "http_status": 200,
+      "hit_id": "",
+      "title": "",
+      "evidence_url": "https://api.elsevier.com/content/search/scopus?query=PMID%2843067992%29&field=eid%2Cdoi%2Cpmid%2Cdc%3Atitle%2Cprism%3AcoverDate&httpAccept=application%2Fjson",
+      "query": "PMID(43067992)",
+      "reason": "HTTP 200 且 opensearch:totalResults=0（检索式被接受，故为明确未收录）",
+      "checked_at_utc": "2026-11-25T01:43:23Z"
+    },
+    {
+      "source": "wos",
+      "label": "Web of Science (Starter)",
+      "status": "not_indexed",
+      "status_zh": "未收录",
+      "http_status": 200,
+      "hit_id": "",
+      "title": "",
+      "evidence_url": "https://api.clarivate.com/apis/wos-starter/v1/documents?q=PMID%3D%2843067992%29&db=WOS&limit=3&page=1",
+      "query": "PMID=(43067992)",
+      "reason": "HTTP 200 且 metadata.total=0（语法被接受，故为明确未收录；收录只证明在 WoS 核心合集内，不含 ESCI 之外的其它 Clarivate 产品）",
+      "checked_at_utc": "2026-11-25T01:43:25Z"
+    },
+    {
+      "source": "openalex",
+      "label": "OpenAlex",
+      "status": "indexed",
+      "status_zh": "收录",
+      "http_status": 200,
+      "hit_id": "W4410901694",
+      "title": "Autism Knowledge Matters: Perceptions of an Autistic Employee’s Competency and Attitudes Toward Workplace Social Inclusion",
+      "evidence_url": "https://openalex.org/W4410901694",
+      "query": "works/doi:10.1089/aut.2024.0261",
+      "reason": "works/doi:<doi> 返回 200 + 作品对象",
+      "checked_at_utc": "2026-11-25T01:43:26Z",
+      "extra": {
+        "publication_year": 2025,
+        "cited_by_count": 3
+      }
+    },
+    {
+      "source": "semantic_scholar",
+      "label": "Semantic Scholar",
+      "status": "indexed",
+      "status_zh": "收录",
+      "http_status": 200,
+      "hit_id": "1d81e81fe71bbfa11f623e6ae032a6f8beb597f3",
+      "title": "Autism Knowledge Matters: Perceptions of an Autistic Employee’s Competency and Attitudes Toward Workplace Social Inclusion",
+      "evidence_url": "https://www.semanticscholar.org/paper/1d81e81fe71bbfa11f623e6ae032a6f8beb597f3",
+      "query": "paper/PMID:43067992",
+      "reason": "paper/PMID:43067992 返回 200 + paperId（先试序列：DOI → PMID）",
+      "checked_at_utc": "2026-11-25T01:43:32Z",
+      "extra": {
+        "venue": "Autism in Adulthood",
+        "year": 2025,
+        "externalIds": {
+          "DOI": "10.1089/aut.2024.0261",
+          "CorpusId": 279034251,
+          "PubMed": "43067992"
+        },
+        "identifier_tried": [
+          {
+            "identifier": "DOI:10.1089/aut.2024.0261",
+            "http_status": 429,
+            "outcome": "429 限速"
+          },
+          {
+            "identifier": "PMID:43067992",
+            "http_status": 200,
+            "outcome": "命中"
+          }
+        ]
+      }
+    },
+    {
+      "source": "crossref",
+      "label": "Crossref",
+      "status": "indexed",
+      "status_zh": "收录",
+      "http_status": 200,
+      "hit_id": "DOI:10.1089/aut.2024.0261",
+      "title": "Autism Knowledge Matters: Perceptions of an Autistic Employee’s Competency and Attitudes Toward Workplace Social Inclusion",
+      "evidence_url": "https://doi.org/10.1089/aut.2024.0261",
+      "query": "works/10.1089/aut.2024.0261",
+      "reason": "works/<doi> 返回 200 + 作品元数据",
+      "checked_at_utc": "2026-11-25T01:43:34Z",
+      "extra": {
+        "container": "Autism in Adulthood",
+        "is_referenced_by_count": 2
+      }
+    }
+  ],
+  "prisma_table_markdown": "| 库 | 是否收录 | HTTP | 命中 ID | 证据 URL | 采集时间 (UTC) | 判断依据 |\n|---|---|---|---|---|---|---|\n| PubMed | 收录 | 200 | PMID:43067992 | https://pubmed.ncbi.nlm.nih.gov/43067992/ | 2026-11-25T01:43:35Z | esearch 返回 count=1（检索式被接受） |\n| Europe PMC | 收录 | 200 | MED:43067992 | https://europepmc.org/article/MED/43067992 | 2026-11-25T01:43:35Z | hitCount=1（SRC:MED 限定） |\n| Scopus | 未收录 | 200 | — | https://api.elsevier.com/content/search/scopus?query=PMID%2843067992%29&field=eid%2Cdoi%2Cpmid%2Cdc%3Atitle%2Cprism%3AcoverDate&httpAccept=application%2Fjson | 2026-11-25T01:43:35Z | HTTP 200 且 opensearch:totalResults=0（检索式被接受，故为明确未收录） |\n| Web of Science (Starter) | 未收录 | 200 | — | https://api.clarivate.com/apis/wos-starter/v1/documents?q=PMID%3D%2843067992%29&db=WOS&limit=3&page=1 | 2026-11-25T01:43:35Z | HTTP 200 且 metadata.total=0（语法被接受，故为明确未收录；收录只证明在 WoS 核心合集内，不含 ESCI 之外的其它 Clarivate 产品） |\n| OpenAlex | 收录 | 200 | W4410901694 | https://openalex.org/W4410901694 | 2026-11-25T01:43:35Z | works/doi:<doi> 返回 200 + 作品对象 |\n| Semantic Scholar | 收录 | 200 | 1d81e81fe71bbfa11f623e6ae032a6f8beb597f3 | https://www.semanticscholar.org/paper/1d81e81fe71bbfa11f623e6ae032a6f8beb597f3 | 2026-11-25T01:43:35Z | paper/PMID:43067992 返回 200 + paperId（先试序列：DOI → PMID） |\n| Crossref | 收录 | 200 | DOI:10.1089/aut.2024.0261 | https://doi.org/10.1089/aut.2024.0261 | 2026-11-25T01:43:35Z | works/<doi> 返回 200 + 作品元数据 |"
+}

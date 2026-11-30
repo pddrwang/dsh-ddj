@@ -1,0 +1,57 @@
+# 叮咚鸡工作区：这些内容绝不进版本库/发布包
+api_keys.json
+*.bak
+*.bak-*
+.mcp.json
+kb/index.json
+kb/index.json.bak-*
+venvs/
+archive/
+_audit/
+market/packages/
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+*.pem
+id_rsa*
+.env
+原始数据/
+
+# 仓库分发排除（2026-12-01）
+market/packages/
+market/publish/
+market/build/
+market/market.json
+tools/wps-agent/
+tools/wps-agent.git/
+tools/wps-mcp-server/
+tools/wps-mcp-server.git/
+biomed_bus/.git.local-history-20261201/
+kb/index.json
+kb/papers/
+kb/memory/
+kb/learnings/
+kb/journals/
+kb/data-dicts/
+sponsor/*.png
+# 只提交 portable preset；本机解析版由 build-presets.mjs 生成
+plugins/dsh-ddj-biomed/cordis.patch.yml
+plugins/AUDIT-*.md
+
+# 公开仓库内容边界（2026-12-01）
+_audit/
+archive/
+venvs/
+vendor/
+submissions/
+open-rosalind/
+anthropic-life-sciences/
+preferences.json
+ext_tools.json
+scripts/
+dsh-go/
+mcp-servers/safari-mcp/
+mcp-servers/biomed-supplementary/
+mcp-servers/english-literature-db/
+*.local-history-*

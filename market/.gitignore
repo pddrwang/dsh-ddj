@@ -1,0 +1,3 @@
+# 打包产物与 staging（可由 pack.mjs 重新生成）
+packages/
+build/

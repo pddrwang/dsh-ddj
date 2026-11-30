@@ -1,0 +1,11 @@
+| 库 | 是否收录 | HTTP | 命中 ID | 证据 URL | 采集时间 (UTC) | 判断依据 |
+|---|---|---|---|---|---|---|
+| PubMed | 收录 | 200 | PMID:20798635 | https://pubmed.ncbi.nlm.nih.gov/20798635/ | 2026-11-25T01:44:50Z | esearch 返回 count=1（检索式被接受） |
+| Europe PMC | 收录 | 200 | MED:20798635 | https://europepmc.org/article/MED/20798635 | 2026-11-25T01:44:50Z | hitCount=1（SRC:MED 限定） |
+| Scopus | 待定（unknown） | — | — | — | 2026-11-25T01:44:50Z | 缺 ELSEVIER_API_KEY（api_keys.json / 环境变量均未提供）→ unknown，不得记为未收录 |
+| Web of Science (Starter) | 待定（unknown） | — | — | — | 2026-11-25T01:44:50Z | 缺 WOS_API_KEY → unknown，不得记为未收录 |
+| OpenAlex | 收录 | 200 | W2022116330 | https://openalex.org/W2022116330 | 2026-11-25T01:44:50Z | works/doi:<doi> 返回 200 + 作品对象 |
+| Semantic Scholar | 收录 | 200 | 66a4f052c74aff065dd09c291f1bcf782ea608e1 | https://www.semanticscholar.org/paper/66a4f052c74aff065dd09c291f1bcf782ea608e1 | 2026-11-25T01:44:50Z | paper/DOI:10.1097/EDE.0b013e3181f26e3f 返回 200 + paperId（先试序列：DOI → PMID） |
+| Crossref | 收录 | 200 | DOI:10.1097/ede.0b013e3181f26e3f | https://doi.org/10.1097/ede.0b013e3181f26e3f | 2026-11-25T01:44:50Z | works/<doi> 返回 200 + 作品元数据 |
+
+汇总：收录 5 / 未收录 0 / 待定 2（共 7 库）；JSON → /tmp/noKeys/citation-index-check-pmid20798635.json

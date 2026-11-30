@@ -1,0 +1,68 @@
+#!/usr/bin/env python3.12
+"""叮咚鸡后端公共基础层：可注入路径、持久化锁、原子写。
+
+仅放被多域复用的最底层能力，不 import 任何其它 ddj_* 模块，避免循环依赖。
+"""
+
+import json
+import os
+import threading
+from pathlib import Path
+
+# 路径可注入：单元测试/多实例部署用环境变量重定向，避免污染真实状态。
+BUS_DIR = Path(os.environ.get("DDJ_BUS_DIR") or (Path.home() / "ddj" / "biomed_bus"))
+KEY_STORE = Path(os.environ.get("DDJ_KEY_STORE") or (Path.home() / "ddj" / "api_keys.json"))
+HOST = "127.0.0.1"
+PORT = 19999
+BALANCE_URL = "https://api.deepseek.com/user/balance"
+SESSION_TOKEN = Path(os.environ.get("DDJ_SESSION_TOKEN") or "/tmp/ddj_session.json")
+
+# 知识库（两级）路径与文件名约定：全局库 + 各项目库共用。
+KB_ROOT = os.environ.get("DDJ_KB_ROOT") or os.path.join(os.path.expanduser("~"), "ddj", "kb")
+KB_SUBDIRS = ["papers", "data-dicts", "sop", "journals", "learnings", "memory", "lessons"]
+PROJECT_AUDIT_FILE = "audit_records.md"
+PROJECT_REVIEW_FILE = "review_comments.md"
+HANDOFF_FILENAME = "交接班.md"
+PREFERENCES_PATH = os.environ.get("DDJ_PREFERENCES") or os.path.join(os.path.expanduser("~"), "ddj", "preferences.json")
+
+_PERSISTENCE_LOCK = threading.RLock()
+
+
+def atomic_write_json(path, data):
+    """Durably replace a JSON document; readers never observe partial JSON."""
+    target = os.fspath(path)
+    os.makedirs(os.path.dirname(target) or ".", exist_ok=True)
+    temp = f"{target}.tmp-{os.getpid()}-{threading.get_ident()}"
+    with _PERSISTENCE_LOCK:
+        try:
+            with open(temp, "w", encoding="utf-8") as fh:
+                json.dump(data, fh, ensure_ascii=False, indent=2)
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(temp, target)
+        finally:
+            try:
+                if os.path.exists(temp):
+                    os.unlink(temp)
+            except OSError:
+                pass
+
+
+def atomic_write_text(path, text):
+    """Durably replace text documents that are rewritten as a complete unit."""
+    target = os.fspath(path)
+    os.makedirs(os.path.dirname(target) or ".", exist_ok=True)
+    temp = f"{target}.tmp-{os.getpid()}-{threading.get_ident()}"
+    with _PERSISTENCE_LOCK:
+        try:
+            with open(temp, "w", encoding="utf-8") as fh:
+                fh.write(text)
+                fh.flush()
+                os.fsync(fh.fileno())
+            os.replace(temp, target)
+        finally:
+            try:
+                if os.path.exists(temp):
+                    os.unlink(temp)
+            except OSError:
+                pass

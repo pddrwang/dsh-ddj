@@ -1,0 +1,3 @@
+- insert:
+    - id: ddj-workbench
+      name: '@local/dsh-ddj-workbench'

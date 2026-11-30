@@ -1,0 +1,40 @@
+{
+  "generatedAt": "2026-11-30T16:09:37+0800",
+  "registry": "https://registry.npmjs.org",
+  "publisher": "drwdz",
+  "packages": [
+    {
+      "name": "@drwdz/dsh-ddj-workbench",
+      "version": "0.7.1",
+      "kind": "dsh-plugin",
+      "url": "https://www.npmjs.com/package/@drwdz/dsh-ddj-workbench",
+      "install": "@drwdz/dsh-ddj-workbench@0.7.1"
+    },
+    {
+      "name": "@drwdz/dsh-ddj-biomed",
+      "version": "1.2.1",
+      "kind": "dsh-plugin",
+      "url": "https://www.npmjs.com/package/@drwdz/dsh-ddj-biomed",
+      "install": "@drwdz/dsh-ddj-biomed@1.2.1"
+    },
+    {
+      "name": "@drwdz/ddj-skills",
+      "version": "1.0.0",
+      "kind": "skill-bundle",
+      "url": "https://www.npmjs.com/package/@drwdz/ddj-skills",
+      "install": "@drwdz/ddj-skills@1.0.0"
+    },
+    {
+      "name": "@drwdz/ddj-tools",
+      "version": "1.0.0",
+      "kind": "tool-bundle",
+      "url": "https://www.npmjs.com/package/@drwdz/ddj-tools",
+      "install": "@drwdz/ddj-tools@1.0.0"
+    }
+  ],
+  "index": {
+    "url": "http://127.0.0.1:19998/index.json",
+    "serve": "node market/serve.mjs 19998",
+    "note": "DSH：插件 → 实验性插件 → 自定义插件索引（开启）→ 发现 → 添加索引源 → 粘贴上面的 URL"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "llm": {
+    "id": "llm-deepseek",
+    "name": "@deepseek-ai/dsh-llm-deepseek-api-key",
+    "config": {
+      "defaultContextWindow": 262144,
+      "maxTokens": 65536,
+      "streamIdleTimeoutMs": 600000
+    }
+  },
+  "extras": {
+    "skillDir": "${DDJ_ROOT}/skills"
+  },
+  "presets": [
+    {
+      "id": "ddj-biomed",
+      "name": "叮咚鸡生物医学研究",
+      "description": "叮咚鸡（DingDongJi）深度定制：管线—交接班—审计—知识库工作流，挂载 ~/ddj 生物医学技能与文献检索/靶点/浏览器 MCP。",
+      "order": 2,
+      "persona": "src/personas/ddj-biomed.md",
+      "mcp": "all"
+    },
+    {
+      "id": "ddj-reviewer",
+      "name": "叮咚鸡 · 审稿人",
+      "description": "模拟同行评审：区分重大/次要问题，逐项给出位置、依据、影响和可执行修改；默认不改稿。",
+      "order": 3,
+      "persona": "src/personas/ddj-reviewer.md",
+      "mcp": [
+        "ai4scholar",
+        "pubmed",
+        "ego-browser"
+      ]
+    },
+    {
+      "id": "ddj-editor",
+      "name": "叮咚鸡 · 学术编辑",
+      "description": "结构、语言、术语与论证一致性；区分语言润色与科学实质修改，不擅自投稿。",
+      "order": 4,
+      "persona": "src/personas/ddj-editor.md",
+      "mcp": [
+        "ai4scholar",
+        "pubmed",
+        "ego-browser"
+      ]
+    },
+    {
+      "id": "ddj-methods",
+      "name": "叮咚鸡 · 方法学审阅",
+      "description": "研究设计、统计假设、混杂与可重复性审查；只按实际证据判断。",
+      "order": 5,
+      "persona": "src/personas/ddj-methods.md",
+      "mcp": [
+        "ai4scholar",
+        "pubmed",
+        "ego-browser"
+      ]
+    }
+  ]
+}

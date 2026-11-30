@@ -1,0 +1,45 @@
+{
+  "name": "@local/dsh-ddj-biomed",
+  "version": "1.2.1",
+  "private": true,
+  "description": "叮咚鸡生物医学研究 agent preset for DSH Desktop: persona, ~/ddj skills, literature/target/browser MCP servers (ego lite as the single browser path), default preset selection.",
+  "type": "module",
+  "exports": {
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "build-presets.mjs",
+    "src/**",
+    "scripts/**"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "build": "node build-presets.mjs",
+    "check": "node build-presets.mjs --check",
+    "sync:baseline": "ELECTRON_RUN_AS_NODE=1 \"/Applications/DeepSeek Harness.app/Contents/MacOS/DeepSeek Harness\" scripts/sync-baseline.mjs",
+    "sync:mcp": "node scripts/sync-mcp.mjs"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/pddrwang"
+    },
+    {
+      "type": "individual",
+      "url": "https://afdian.net/a/pddrwang"
+    },
+    {
+      "type": "other",
+      "url": "https://github.com/pddrwang/dingdongji#%E6%94%AF%E6%8C%81%E5%8F%AE%E5%92%9A%E9%B8%A1"
+    }
+  ]
+}

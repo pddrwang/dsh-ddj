@@ -1,0 +1,115 @@
+{
+  "format": 1,
+  "title": {
+    "en": "DingDongJi biomedical research kit",
+    "zh": "叮咚鸡生物医学研究套件"
+  },
+  "description": {
+    "en": "Research loop panels + biomedical agent preset for DSH Desktop (local-first).",
+    "zh": "DSH 桌面端的研究闭环面板与生物医学 agent 预设（本地优先）。"
+  },
+  "metadata": {
+    "categories": {
+      "research": {
+        "title": {
+          "en": "Research",
+          "zh": "科研"
+        }
+      },
+      "ui": {
+        "title": {
+          "en": "UI",
+          "zh": "界面"
+        }
+      }
+    },
+    "labels": {
+      "biomed": {
+        "title": {
+          "en": "Biomedical",
+          "zh": "生物医学"
+        }
+      },
+      "local-first": {
+        "title": {
+          "en": "Local-first",
+          "zh": "本地优先"
+        }
+      }
+    }
+  },
+  "plugins": [
+    {
+      "name": "@drwdz/dsh-ddj-workbench",
+      "title": {
+        "en": "DingDongJi Workbench",
+        "zh": "叮咚鸡工作台"
+      },
+      "description": {
+        "en": "Dashboard, conclusions/literature/figures/manuscript libraries and project health for the research loop.",
+        "zh": "仪表盘、结论/文献/图表/手稿库与项目体检，承载「问题→管线→结论→再研究」闭环。"
+      },
+      "icon": "icons/dsh-ddj-workbench.svg",
+      "author": "drwdz",
+      "homepage": "https://www.npmjs.com/package/@drwdz/dsh-ddj-workbench",
+      "repository": {
+        "url": "https://www.npmjs.com/package/@drwdz/dsh-ddj-workbench"
+      },
+      "metadata": {
+        "category": "ui",
+        "labels": [
+          "biomed",
+          "local-first"
+        ],
+        "sortKeys": {
+          "npm_weekly_downloads": 0
+        }
+      },
+      "versions": [
+        {
+          "version": "0.7.1",
+          "publishTimestamp": 1796026137,
+          "source": {
+            "type": "npm"
+          }
+        }
+      ]
+    },
+    {
+      "name": "@drwdz/dsh-ddj-biomed",
+      "title": {
+        "en": "DingDongJi Biomed Preset",
+        "zh": "叮咚鸡生物医学预设"
+      },
+      "description": {
+        "en": "Persona, skills directory and literature/target/browser MCP servers (ego lite as the single browser path).",
+        "zh": "persona、技能目录与文献/靶点/浏览器 MCP（ego lite 为唯一浏览器路径）。"
+      },
+      "icon": "icons/dsh-ddj-biomed.svg",
+      "author": "drwdz",
+      "homepage": "https://www.npmjs.com/package/@drwdz/dsh-ddj-biomed",
+      "repository": {
+        "url": "https://www.npmjs.com/package/@drwdz/dsh-ddj-biomed"
+      },
+      "metadata": {
+        "category": "research",
+        "labels": [
+          "biomed",
+          "local-first"
+        ],
+        "sortKeys": {
+          "npm_weekly_downloads": 0
+        }
+      },
+      "versions": [
+        {
+          "version": "1.2.1",
+          "publishTimestamp": 1796026137,
+          "source": {
+            "type": "npm"
+          }
+        }
+      ]
+    }
+  ]
+}

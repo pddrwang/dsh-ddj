@@ -1,0 +1,16 @@
+# Python 缓存与编译产物
+__pycache__/
+*.py[cod]
+*.so
+
+# macOS 构建产物（源文件 BiomedBus.swift 仍入库）
+/BiomedBus
+/BiomedBus.app/
+.DS_Store
+
+# 日志与本地运行态（如后续产生）
+*.log
+*.sqlite
+*.sqlite-*
+*.bak
+*.tmp-*
