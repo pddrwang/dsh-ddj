@@ -55,3 +55,7 @@ mcp-servers/safari-mcp/
 mcp-servers/biomed-supplementary/
 mcp-servers/english-literature-db/
 *.local-history-*
+AGENTS.md
+README-for-codex.md
+叮咚鸡*.md
+迁移适配指令.md

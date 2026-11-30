@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T16:09:37+0800",
+  "generatedAt": "2026-11-30T14:04:43.236Z",
   "registry": "https://registry.npmjs.org",
   "publisher": "drwdz",
   "packages": [
@@ -7,34 +7,39 @@
       "name": "@drwdz/dsh-ddj-workbench",
       "version": "0.7.1",
       "kind": "dsh-plugin",
-      "url": "https://www.npmjs.com/package/@drwdz/dsh-ddj-workbench",
-      "install": "@drwdz/dsh-ddj-workbench@0.7.1"
+      "tarball": "dsh-ddj-workbench-0.7.1.tgz",
+      "sha256": "9e03a5ec62132ea8b710b92cf2ef4db67b9f0c705bc796355f665bf65ecdff93",
+      "bytes": 173205
     },
     {
       "name": "@drwdz/dsh-ddj-biomed",
       "version": "1.2.1",
       "kind": "dsh-plugin",
-      "url": "https://www.npmjs.com/package/@drwdz/dsh-ddj-biomed",
-      "install": "@drwdz/dsh-ddj-biomed@1.2.1"
+      "tarball": "dsh-ddj-biomed-1.2.1.tgz",
+      "sha256": "33fdf095fca73b746412c32884122adcd617233589acdc8b66cff36c968f9046",
+      "bytes": 25283
     },
     {
-      "name": "@drwdz/ddj-skills",
+      "name": "ddj-skills",
       "version": "1.0.0",
       "kind": "skill-bundle",
-      "url": "https://www.npmjs.com/package/@drwdz/ddj-skills",
-      "install": "@drwdz/ddj-skills@1.0.0"
+      "tarball": "ddj-skills-1.0.0.tgz",
+      "sha256": "fb00896fc51294467670f55dfd40af709632115e65520ae439efa7adc0490db3",
+      "bytes": 1352316
     },
     {
-      "name": "@drwdz/ddj-tools",
+      "name": "ddj-tools",
       "version": "1.0.0",
       "kind": "tool-bundle",
-      "url": "https://www.npmjs.com/package/@drwdz/ddj-tools",
-      "install": "@drwdz/ddj-tools@1.0.0"
+      "tarball": "ddj-tools-1.0.0.tgz",
+      "sha256": "3c97af4c1000537111c256a8fa38948621a0e9a3d374db8b274750950ac57f6b",
+      "bytes": 1588794
     }
   ],
   "index": {
-    "url": "http://127.0.0.1:19998/index.json",
+    "local": "http://127.0.0.1:19998/index.json",
+    "pages": "https://pddrwang.github.io/dsh-ddj/index.json",
     "serve": "node market/serve.mjs 19998",
-    "note": "DSH：插件 → 实验性插件 → 自定义插件索引（开启）→ 发现 → 添加索引源 → 粘贴上面的 URL"
+    "note": "DSH：插件 → 实验性插件 → 自定义插件索引（开启）→ 发现 → 添加索引源 → 粘贴上面的 Pages URL"
   }
 }
