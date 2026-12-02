@@ -82,7 +82,7 @@ def _set_request_workspace(workspace):
 def validate_session():
     """Check whether the dashboard was launched via the standard path.
     Standard path: Claude Code for VSCode → 叮咚鸡 skill → dashboard app.
-    The skill writes /tmp/ddj_session.json on activation.
+    The skill writes the platform temp-file `ddj_session.json` on activation.
     Token stores 'started' as epoch seconds (from date +%s). Valid for 4 hours.
     Re-validates on every call — no cached state."""
     SESSION_VALID = False

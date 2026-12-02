@@ -6,21 +6,22 @@ DSH 桌面端的生物医学研究整合套件：把「科学问题 → 计划�
 - **研究纪律**：14 个场景管线（系统综述/Meta、观察性、生信、单细胞、量表、MR、GWAS、影像组学…）+ 产物门禁 + 引用核验 + 交接班 + 审计链
 - **数据库**：8 台 MCP（PubMed、Europe PMC、Scopus/Embase、Web of Science、CNKI、ai4scholar、Open Targets、ego lite 浏览器），MCP 全挂时用 ego lite 真实浏览器兜底
 - **本地优先**：数据不出本机；密钥只放 `~/ddj/api_keys.json`（0600），分发包内无密钥、无个人路径
-- **跨平台**：macOS / Windows（`tools/mcp-bridge.mjs` + `windows/*.cmd|ps1`，无需 bash）
+- **跨平台**：macOS / Windows（`tools/mcp-bridge.mjs` + `windows/*.cmd|ps1`，无需 bash；Windows venv、`npx.cmd`、DOCX 预览、绘图与自检路径均已兼容）
 
 ## 安装
 
 ```bash
-npm pack @drwdz/dsh-ddj-tools@1.0.0 && tar -xzf drwdz-ddj-tools-1.0.0.tgz -C ~/ddj --strip-components=1
-npm pack @drwdz/ddj-skills@1.0.0      && tar -xzf drwdz-ddj-skills-1.0.0.tgz  -C ~/ddj --strip-components=1
+npm pack @drwdz/ddj-tools@1.1.0  && tar -xzf drwdz-ddj-tools-1.1.0.tgz -C ~/ddj --strip-components=1
+npm pack @drwdz/ddj-mcp@1.1.0    && tar -xzf drwdz-ddj-mcp-1.1.0.tgz   -C ~/ddj --strip-components=1
+npm pack @drwdz/ddj-skills@1.1.0 && tar -xzf drwdz-ddj-skills-1.1.0.tgz -C ~/ddj --strip-components=1
 ```
-插件在 DSH 里安装：`@drwdz/dsh-ddj-workbench@0.7.1`、`@drwdz/dsh-ddj-biomed@1.2.1`（或在「发现」里添加索引源）。
+插件在 DSH 里安装：`@drwdz/dsh-ddj-workbench@0.7.2`、`@drwdz/dsh-ddj-biomed@1.2.2`（或在「发现」里添加索引源）。
 
 ## 链接
 
 - GitHub：<https://github.com/pddrwang/dsh-ddj>
 - 插件市场索引（GitHub Pages）：<https://pddrwang.github.io/dsh-ddj/index.json>
-- npm：`@drwdz/dsh-ddj-workbench`、`@drwdz/dsh-ddj-biomed`、`@drwdz/ddj-skills`、`@drwdz/ddj-tools`
+- npm：`@drwdz/dsh-ddj-workbench`、`@drwdz/dsh-ddj-biomed`、`@drwdz/ddj-skills`、`@drwdz/ddj-mcp`、`@drwdz/ddj-tools`
 
 > DSH 里：插件 → 实验性插件 → 自定义插件索引（开启）→ 发现 → 添加索引源 → 粘贴上面的 Pages 索引 URL。
 

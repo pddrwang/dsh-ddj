@@ -2,9 +2,9 @@
 
 为 DSH Desktop（`desktop` profile）新增 agent preset `ddj-biomed`，并把它设为**用户默认预设**。
 
-**当前状态（2026-11-07，已验证：1.0.6）**
+**当前状态（2026-12-02，Windows 兼容版：1.2.2）**
 
-- bundle `@local/dsh-ddj-biomed@1.0.6` 已安装进 `~/.dsh/profiles/desktop`（link 到本目录）。
+- bundle `@local/dsh-ddj-biomed@1.2.2` 以 link 方式进入 `~/.dsh/profiles/desktop`。
 - 预设 `ddj-biomed` 已在新会话中实际运行：人格渲染、MCP 命名空间、`~/ddj/skills` 技能目录全部出现。
 - 用户默认预设已写入 profile：`agent-preset-registry.selectedDefault: ddj-biomed`（由 Settings → General → Agent preset 写入，重启后仍生效）。
 
@@ -16,7 +16,10 @@
   `pubmed`（PubMed/EuropePMC/PMC 全文）、`paper-search`（多源+预印本+OA 下载）、
   `open-targets`（Open Targets Platform 公共 HTTP MCP）、`ego-browser`（ego lite 浏览器控制）。
   2026-11-25 审计下线：`safari`、`biomed-supplementary`、`english-literature-db`（见 `src/mcp-servers.json` 的 `retired` 段与 `plugins/AUDIT-SKILLS-MCP-20261125.md`）。
-  默认 `ddj-biomed` 注入全部 10 个；三个角色预设只注入 `ai4scholar + pubmed`（见 `src/presets.json` 的 `mcp` 字段）。
+  默认 `ddj-biomed` 注入全部 8 个；三个角色预设只注入 `ai4scholar + pubmed + ego-browser`
+  （见 `src/presets.json` 的 `mcp` 字段）。
+- **Windows 兼容**：MCP 经 `tools/mcp-bridge.mjs` 启动，识别 `Scripts\python.exe`、
+  `npx.cmd`、`.cmd/.bat`，不依赖 `bash`/`source`；portable 技能目录由 `!!js` 在加载时解析。
 - **工具链**：与内置 `standard` 预设一致（shell/fs/搜索/jobs/计划/目标/压缩/子代理/工作流/web/待办）。
 
 ## 关键设计约束（两次故障换来的）
@@ -49,7 +52,7 @@
   `literature-search` / `systematic-review-meta-analysis` / `humanizer`（润色去 AI 味）/
   `ego-browser`（浏览器）/ `cochrane-skill`（Cochrane 补检）/ `citation-index-check`（跨库收录核验）等技能。
 
-## 单一事实源与生成器（1.0.7）
+## 单一事实源与生成器（1.2.2）
 
 `cordis.patch.yml` 现在由 `build-presets.mjs` **生成**，不要手改：
 
@@ -58,7 +61,7 @@
 | `src/standard-plugins.yml` | DSH 内置 `standard` 预设的插件基线（原样文本，保留 `!!js`） |
 | `src/presets.json` | 4 个 preset 的元数据 + llm 上下文覆盖 |
 | `src/personas/*.md` | 每个 preset 的 persona 文本 |
-| `src/mcp-servers.json` | **MCP 单一事实源**：命令/args/env/是否注入 preset，`${DDJ_ROOT}` 构建时替换 |
+| `src/mcp-servers.json` | **MCP 单一事实源**：命令/args/env/是否注入 preset；portable 构建保留 `${DDJ_ROOT}` 由 bridge 运行期展开 |
 
 常用命令：
 

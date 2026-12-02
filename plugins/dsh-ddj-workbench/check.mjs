@@ -4,6 +4,7 @@
  */
 import { execFileSync } from 'node:child_process'
 import { readFileSync, readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 
 const root = new URL('.', import.meta.url)
 // 2026-11-25 去冗余：左栏合并为 4 个（settings / kb / skills / backend「运行环境」），
@@ -19,8 +20,8 @@ const expected = [
   ['manuscript', '手稿'],
 ]
 
-execFileSync(process.execPath, [new URL('build.mjs', root).pathname], { stdio: 'inherit' })
-execFileSync(process.execPath, ['--check', new URL('client.js', root).pathname], { stdio: 'inherit' })
+execFileSync(process.execPath, [fileURLToPath(new URL('build.mjs', root))], { stdio: 'inherit' })
+execFileSync(process.execPath, ['--check', fileURLToPath(new URL('client.js', root))], { stdio: 'inherit' })
 
 const source = readFileSync(new URL('client.js', root), 'utf8')
 const files = readdirSync(new URL('src/modules/', root)).filter((name) => name.endsWith('.js')).sort()

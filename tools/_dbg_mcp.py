@@ -1,4 +1,8 @@
-import subprocess, json, time, sys
+import json
+import os
+import shutil
+import subprocess
+import sys
 def handshake(cmd, args, timeout=40):
     try:
         p = subprocess.Popen([cmd] + (args or []), stdin=subprocess.PIPE,
@@ -26,4 +30,8 @@ def handshake(cmd, args, timeout=40):
         return False, f"io error: {e}"
     print("DBG outlen", len(out or ""), "errlen", len(err or ""))
     return True, "ok"
-print(handshake("bash", ["-c", "source ~/ddj/load_keys.sh && exec /opt/homebrew/bin/python3.12 -m ai4scholar_mcp.server"]))
+root = os.environ.get("DDJ_ROOT") or os.path.expanduser("~/ddj")
+bridge = os.path.join(root, "tools", "mcp-bridge.mjs")
+node = shutil.which("node") or "node"
+target = sys.argv[1:] or ["--venv", "mcp-py312", "--module", "ai4scholar_mcp.server"]
+print(handshake(node, [bridge, "--root", root, *target]))

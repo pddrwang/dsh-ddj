@@ -7,18 +7,25 @@ ddj_plot_check.py — 叮咚鸡科研绘图模块健康检查（scientific-visua
 
 用法:
   python3 ~/ddj/tools/ddj_plot_check.py              # 版本检查
-  python3 ~/ddj/tools/ddj_plot_check.py --render     # 版本检查 + 渲染样例到 /tmp/ddj_plot_samples
-  python3 ~/ddj/tools/ddj_plot_check.py --render --out /tmp/x --json
+  python3 ~/ddj/tools/ddj_plot_check.py --render     # 版本检查 + 渲染样例到系统临时目录
+  python3 ~/ddj/tools/ddj_plot_check.py --render --out <DIR> --json
 """
 import argparse
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
 
-PY = os.path.expanduser("~/ddj/venvs/ds-stats/bin/python")
-RS = "/usr/local/bin/Rscript"
+ROOT = os.environ.get("DDJ_ROOT") or os.path.expanduser("~/ddj")
+PY_CANDIDATES = [
+    os.path.join(ROOT, "venvs", "ds-stats", "Scripts", "python.exe"),
+    os.path.join(ROOT, "venvs", "ds-stats", "bin", "python"),
+    os.path.join(ROOT, "venvs", "ds-stats", "bin", "python3"),
+]
+PY = next((path for path in PY_CANDIDATES if os.path.isfile(path)), PY_CANDIDATES[0])
+RS = shutil.which("Rscript") or ("Rscript.exe" if os.name == "nt" else "/usr/local/bin/Rscript")
 PY_PKGS = ["matplotlib", "seaborn", "plotly", "scienceplots", "statannotations",
            "upsetplot", "pycirclize", "lifelines"]
 R_PKGS = ["ggplot2", "ggpubr", "patchwork", "cowplot", "ggsci", "forestplot",
@@ -84,7 +91,7 @@ def render(out_dir):
 def main():
     ap = argparse.ArgumentParser(description="叮咚鸡科研绘图模块体检")
     ap.add_argument("--render", action="store_true", help="同时渲染全套验证样例图")
-    ap.add_argument("--out", default="/tmp/ddj_plot_samples", help="样例图输出目录")
+    ap.add_argument("--out", default=os.path.join(tempfile.gettempdir(), "ddj_plot_samples"), help="样例图输出目录")
     ap.add_argument("--json", action="store_true", help="输出 JSON")
     args = ap.parse_args()
 
@@ -124,7 +131,7 @@ def main():
             for name in rendered[k]:
                 print(f"  [OK] {k}: {name}")
     if py_missing:
-        print(f"\n[建议] 补装 Python: ~/ddj/venvs/ds-stats/bin/python -m pip install {' '.join(py_missing)}")
+        print(f"\n[建议] 补装 Python: {PY} -m pip install {' '.join(py_missing)}")
     if r_missing:
         quoted = ", ".join('"%s"' % x for x in r_missing)
         print(f"\n[建议] 补装 R: Rscript -e 'install.packages(c({quoted}), repos=\"https://cloud.r-project.org\")'")

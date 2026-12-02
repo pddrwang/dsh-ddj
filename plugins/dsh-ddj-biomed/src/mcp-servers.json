@@ -92,10 +92,7 @@
     "${DDJ_ROOT}/skills/ego-browser/scripts/ego-mcp-server.mjs"
    ],
    "enabledInPreset": true,
-   "env": {
-    "EGO_BROWSER_BIN": "${HOME}/.local/bin/ego-browser"
-   },
-   "note": "ego lite 浏览器控制（唯一浏览器路径）：ego_browser_run 通过 ego-browser nodejs 执行页面脚本；需先完成 ego lite 首次 onboarding"
+   "note": "ego lite 浏览器控制（唯一浏览器路径）：ego_browser_run 通过 ego-browser nodejs 执行页面脚本；CLI 从 PATH 或各平台安装目录解析，需先完成 ego lite 首次 onboarding"
   }
  ],
  "retired": [

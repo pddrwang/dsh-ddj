@@ -9,6 +9,8 @@ DeepSeek 余额读取、HTML 仪表盘渲染与 /api/status|/api/modules 视图�
 import glob
 import json
 import os
+import platform
+import shutil
 import subprocess
 import sys
 import time
@@ -18,7 +20,7 @@ from html import escape as escape_html
 from pathlib import Path
 
 import ddj_state
-from ddj_common import BALANCE_URL, HOST, KEY_STORE, PORT
+from ddj_common import BALANCE_URL, HOST, KEY_STORE, PORT, find_executable, venv_python
 from ddj_security import SECURITY as _SECURITY
 from ddj_state import ACTIVITY_LOG, STATE, _PRIVATE_STATE_KEYS, record_activity
 
@@ -124,7 +126,7 @@ def _extract_key_info(source_text, ext):
 
 def run_cmd(cmd, timeout=15, env=None):
     try:
-        p = subprocess.run(cmd, shell=True, capture_output=True, text=True,
+        p = subprocess.run(cmd, shell=isinstance(cmd, str), capture_output=True, text=True,
                            timeout=timeout, env=env or os.environ)
         return p.stdout.strip(), p.stderr.strip(), p.returncode
     except subprocess.TimeoutExpired:
@@ -136,21 +138,25 @@ def run_cmd(cmd, timeout=15, env=None):
 
 def check_system(state):
     state["timestamp"] = time.strftime("%Y-%m-%d %H:%M:%S")
-    state["hostname"] = os.uname().nodename
-    sw_vers, _, _ = run_cmd("sw_vers -productName 2>/dev/null")
-    sw_ver, _, _ = run_cmd("sw_vers -productVersion 2>/dev/null")
-    state["os"] = f"{sw_vers} {sw_ver}"
+    state["hostname"] = platform.node() or "?"
+    state["os"] = platform.platform()
     state["cpu"] = f"{os.cpu_count() or '?'} cores"
-    ram_bytes = os.sysconf("SC_PAGE_SIZE") * os.sysconf("SC_PHYS_PAGES") if hasattr(os, "sysconf") else 0
-    state["ram"] = f"{ram_bytes // (1024**3)} GB"
-    import os as _os2
-    home = _os2.path.expanduser("~")
-    out, _, _ = run_cmd(f"df -h {home} | tail -1 | awk '{{print $4\" free / \"$2\" total\"}}'")
-    state["disk"] = out.strip()
-    r_ver, _, _ = run_cmd("R --version 2>/dev/null | head -1")
+    try:
+        page_size = os.sysconf("SC_PAGE_SIZE")
+        page_count = os.sysconf("SC_PHYS_PAGES")
+        ram_bytes = page_size * page_count
+    except (AttributeError, ValueError, OSError):
+        ram_bytes = 0
+    state["ram"] = f"{ram_bytes // (1024**3)} GB" if ram_bytes else "?"
+    try:
+        disk = shutil.disk_usage(os.path.expanduser("~"))
+        state["disk"] = f"{disk.free // (1024**3)} GB free / {disk.total // (1024**3)} GB total"
+    except OSError:
+        state["disk"] = "?"
+    r_exe = find_executable(["R", "R.exe"])
+    r_ver = run_cmd([r_exe, "--version"], timeout=10)[0].splitlines()[0] if r_exe else ""
     state["r_version"] = r_ver.replace("R version ", "")[:16] if r_ver else "?"
-    py_ver, _, _ = run_cmd("python3.12 --version 2>/dev/null")
-    state["python_version"] = py_ver.replace("Python ", "") if py_ver else "?"
+    state["python_version"] = platform.python_version()
 
 
 
@@ -361,6 +367,11 @@ if(nchar(key) < 10) {
 def check_python_stats():
     """Check Python data science stack in the dedicated venv."""
     import tempfile, os as _os2
+    py = venv_python("ds-stats")
+    if not py:
+        return {p: "MISSING" for p in
+                ["pandas", "numpy", "scipy", "statsmodels", "matplotlib", "seaborn",
+                 "sklearn", "lifelines", "pymc", "arviz", "plotly", "dash"]}
     pid = _os2.getpid()
     script = tempfile.NamedTemporaryFile(mode='w', suffix=f'.{pid}.py', delete=False)
     script.write("""import importlib
@@ -374,7 +385,7 @@ for p in pkgs:
         print(f'{p}:MISSING')
 """)
     script.close()
-    out, _, _ = run_cmd(f"~/ddj/venvs/ds-stats/bin/python {script.name} 2>/dev/null", timeout=15)
+    out, _, _ = run_cmd([py, script.name], timeout=15)
     import os; os.unlink(script.name)
     results = {}
     for line in out.split("\n"):
@@ -390,6 +401,7 @@ for p in pkgs:
 def check_plot_stack():
     """Check scientific-visualization plot packages (Python venv + R)."""
     import tempfile, os as _os2
+    py_exe = venv_python("ds-stats")
     pid = _os2.getpid()
     script = tempfile.NamedTemporaryFile(mode='w', suffix=f'.{pid}.py', delete=False)
     script.write("""import importlib, importlib.metadata
@@ -403,7 +415,7 @@ for p in pkgs:
         print(f'{p}:MISSING')
 """)
     script.close()
-    out, _, _ = run_cmd(f"~/ddj/venvs/ds-stats/bin/python {script.name} 2>/dev/null", timeout=20)
+    out, _, _ = run_cmd([py_exe, script.name] if py_exe else ["python", script.name], timeout=20)
     _os2.unlink(script.name)
     py = {}
     for line in out.split("\n"):
@@ -412,7 +424,8 @@ for p in pkgs:
             k, _, v = line.partition(":")
             py[k.strip()] = v.strip()
     r_script = os.path.expanduser("~/ddj/tools/r_plot_check.R")
-    rout, _, _ = run_cmd(f"/usr/local/bin/Rscript {r_script} 2>/dev/null", timeout=40)
+    rscript = find_executable(["Rscript", "Rscript.exe"])
+    rout, _, _ = run_cmd([rscript, r_script], timeout=40) if rscript else ("", "", -1)
     r = {}
     plot_r = ("EnhancedVolcano", "PRISMA2020", "forestploter", "ComplexHeatmap",
               "survminer", "ggVennDiagram", "qqman", "circlize", "forestplot")

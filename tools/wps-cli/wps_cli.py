@@ -1,4 +1,4 @@
-#!/opt/homebrew/bin/python3.12
+#!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """wps-cli — WPS Office 文档（docx/xlsx/pptx/pdf）命令行操作组件。
 
@@ -686,8 +686,22 @@ def cmd_pdf(args) -> int:
 def cmd_open(args) -> int:
     path = Path(args.file).expanduser()
     detect_format(path)                    # 顺带做存在性/格式校验
+    if os.name == "nt":
+        os.startfile(str(path))            # type: ignore[attr-defined]
+        emit({"ok": True, "command": "open", "file": str(path),
+              "app": "default", "blocking": False},
+             args.json, [f"已用系统默认应用打开: {path}"])
+        return EXIT_OK
     if sys.platform != "darwin":
-        raise Unsupported(f"open 仅支持 macOS，当前平台 {sys.platform}")
+        opener = shutil.which("xdg-open")
+        if not opener:
+            raise Unsupported(f"未找到系统文件打开器，当前平台 {sys.platform}")
+        proc = subprocess.Popen([opener, str(path)], stdout=subprocess.DEVNULL,
+                                stderr=subprocess.PIPE, start_new_session=True)
+        emit({"ok": True, "command": "open", "file": str(path),
+              "app": "xdg-open", "pid": proc.pid, "blocking": False},
+             args.json, [f"已用 xdg-open 打开: {path}", f"子进程 PID: {proc.pid}（非阻塞）"])
+        return EXIT_OK
 
     app = Path("/Applications/wpsoffice.app")
     if not app.exists():

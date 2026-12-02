@@ -4,6 +4,7 @@
  */
 import { readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import http from 'node:http'
+import { fileURLToPath } from 'node:url'
 
 const root = new URL('.', import.meta.url)
 const read = (path) => readFileSync(new URL(path, root), 'utf8')
@@ -22,7 +23,7 @@ function walk(dir) {
 const apiCalls = new Map()
 const hostCalls = new Map()
 for (const file of walk(new URL('src/', root))) {
-  const name = file.pathname.split('/src/')[1]
+  const name = fileURLToPath(file).split(/[\\/]src[\\/]/).pop()
   const text = readFileSync(file, 'utf8')
   for (const match of text.matchAll(/ddjApi\(\s*['"`]([^'"`]+)['"`]/g)) {
     const path = match[1].split('?')[0]

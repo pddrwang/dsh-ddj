@@ -1,39 +1,47 @@
 {
-  "generatedAt": "2026-11-30T14:04:43.236Z",
+  "generatedAt": "2026-12-02T01:02:30.238Z",
   "registry": "https://registry.npmjs.org",
   "publisher": "drwdz",
   "packages": [
     {
       "name": "@drwdz/dsh-ddj-workbench",
-      "version": "0.7.1",
+      "version": "0.7.2",
       "kind": "dsh-plugin",
-      "tarball": "dsh-ddj-workbench-0.7.1.tgz",
-      "sha256": "9e03a5ec62132ea8b710b92cf2ef4db67b9f0c705bc796355f665bf65ecdff93",
-      "bytes": 173205
+      "tarball": "dsh-ddj-workbench-0.7.2.tgz",
+      "sha256": "ecb5d2ecd2cbd94230bdb6bde6c491ffff0e6165fd8fdfc5e54748e509b9b0f8",
+      "bytes": 173597
     },
     {
       "name": "@drwdz/dsh-ddj-biomed",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "kind": "dsh-plugin",
-      "tarball": "dsh-ddj-biomed-1.2.1.tgz",
-      "sha256": "33fdf095fca73b746412c32884122adcd617233589acdc8b66cff36c968f9046",
-      "bytes": 25283
+      "tarball": "dsh-ddj-biomed-1.2.2.tgz",
+      "sha256": "291638b0cea1296bbbdebadbd55694b0a7de99997c3d552495275b21dc629c8a",
+      "bytes": 25513
     },
     {
-      "name": "ddj-skills",
-      "version": "1.0.0",
+      "name": "@drwdz/ddj-skills",
+      "version": "1.1.0",
       "kind": "skill-bundle",
-      "tarball": "ddj-skills-1.0.0.tgz",
-      "sha256": "fb00896fc51294467670f55dfd40af709632115e65520ae439efa7adc0490db3",
-      "bytes": 1352316
+      "tarball": "ddj-skills-1.1.0.tgz",
+      "sha256": "b77f64ccaab7ff438359db1753131757f4d40aa28b7b71a66e5f5e5066874002",
+      "bytes": 1352851
     },
     {
-      "name": "ddj-tools",
-      "version": "1.0.0",
+      "name": "@drwdz/ddj-tools",
+      "version": "1.1.0",
       "kind": "tool-bundle",
-      "tarball": "ddj-tools-1.0.0.tgz",
-      "sha256": "3c97af4c1000537111c256a8fa38948621a0e9a3d374db8b274750950ac57f6b",
-      "bytes": 1588794
+      "tarball": "ddj-tools-1.1.0.tgz",
+      "sha256": "7d33a7c2037277da182625535584486228daf214d7f55eee16770be53d65b751",
+      "bytes": 1592510
+    },
+    {
+      "name": "@drwdz/ddj-mcp",
+      "version": "1.1.0",
+      "kind": "mcp-bundle",
+      "tarball": "ddj-mcp-1.1.0.tgz",
+      "sha256": "97d2b4a01c9f5264297f11b6d78e8953baa3fa8dd32e09d5c6aa3329ed919b8c",
+      "bytes": 22676
     }
   ],
   "index": {

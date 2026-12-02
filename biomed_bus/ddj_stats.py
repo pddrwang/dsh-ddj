@@ -6,7 +6,7 @@ import os
 import subprocess
 import time
 
-from ddj_common import atomic_write_text as _atomic_write_text
+from ddj_common import atomic_write_text as _atomic_write_text, venv_python
 
 
 def stats_report(ws):
@@ -16,7 +16,9 @@ def stats_report(ws):
                   _g.glob(os.path.join(ws, "结果文件", "tables", "*.csv")))
     if not csvs:
         return {"ok": False, "msg": "结果文件/data 或 tables 下没有 CSV"}
-    py = os.path.join(os.path.expanduser("~"), "ddj", "venvs", "ds-stats", "bin", "python")
+    py = venv_python("ds-stats")
+    if not py:
+        return {"ok": False, "msg": "统计环境未安装：缺少 venvs/ds-stats（Windows 路径为 Scripts/python.exe）"}
     script = r'''
 import sys, csv, json, os
 paths = sys.argv[1:]

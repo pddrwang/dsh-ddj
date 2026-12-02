@@ -23,7 +23,7 @@ import { promisify } from 'node:util'
 export const name = 'ddj-workbench'
 export const inject = ['webServer']
 
-const DDJ_ROOT = (process.env.DDJ_ROOT || path.join(homedir(), 'ddj')).replace(/\/+$/, '')
+const DDJ_ROOT = path.resolve(process.env.DDJ_ROOT || path.join(homedir(), 'ddj'))
 const BACKEND = process.env.DDJ_BACKEND || 'http://127.0.0.1:19999'
 const API_PREFIX = '/ddj-api'
 const HOST_PREFIX = '/ddj-host'
@@ -239,9 +239,31 @@ async function writeAuthors(authors) {
 async function docxToHtml(root, relative) {
   const target = await resolveInside(root, relative)
   if (path.extname(target).toLowerCase() !== '.docx') fail(400, '仅支持 DOCX')
+  if (process.platform === 'darwin') {
+    try {
+      const { stdout } = await run('textutil', ['-convert', 'html', '-stdout', target], { maxBuffer: 16 * 1024 * 1024 })
+      return { ok: true, html: stdout }
+    } catch {
+      /* textutil missing or conversion failed; use the portable fallback. */
+    }
+  }
   try {
-    const { stdout } = await run('textutil', ['-convert', 'html', '-stdout', target], { maxBuffer: 16 * 1024 * 1024 })
-    return { ok: true, html: stdout }
+    const script = path.join(DDJ_ROOT, 'tools', 'docx_to_html.py')
+    const candidates = process.env.DDJ_PYTHON
+      ? [{ cmd: process.env.DDJ_PYTHON, prefix: [] }]
+      : process.platform === 'win32'
+        ? [{ cmd: 'py', prefix: ['-3'] }, { cmd: 'python', prefix: [] }]
+        : [{ cmd: 'python3', prefix: [] }, { cmd: 'python', prefix: [] }]
+    let lastError = null
+    for (const candidate of candidates) {
+      try {
+        const { stdout } = await run(candidate.cmd, [...candidate.prefix, script, target], { maxBuffer: 16 * 1024 * 1024 })
+        return { ok: true, html: stdout }
+      } catch (error) {
+        lastError = error
+      }
+    }
+    throw lastError || new Error('Python 不可用')
   } catch (error) {
     fail(501, `本机 DOCX 渲染不可用：${error.message}`)
   }

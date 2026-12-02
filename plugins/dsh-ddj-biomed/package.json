@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-ddj-biomed",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "description": "叮咚鸡生物医学研究 agent preset for DSH Desktop: persona, ~/ddj skills, literature/target/browser MCP servers (ego lite as the single browser path), default preset selection.",
   "type": "module",

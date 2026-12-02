@@ -24,13 +24,14 @@ import json
 import os
 import subprocess
 import sys
+import tempfile
 import time
 import urllib.request
 
 BASE = "http://127.0.0.1:19999"
 HOME = os.path.expanduser("~")
 KB_ROOT = os.path.join(HOME, "ddj", "kb")
-TOKEN = "/tmp/ddj_session.json"
+TOKEN = os.environ.get("DDJ_SESSION_TOKEN") or os.path.join(tempfile.gettempdir(), "ddj_session.json")
 CONTEXT_FILENAME = "叮咚鸡_pipeline_context.md"
 STATE_REL = os.path.join("工程文件", "00_pipeline_state.json")
 HANDOFF_REL = os.path.join("工程文件", "交接班.md")
@@ -290,7 +291,7 @@ def cmd_kb_digest(args):
 
 def cmd_mcp_check(args):
     script = os.path.join(HOME, "ddj", "tools", "ddj_mcp_check.py")
-    cmd = ["/opt/homebrew/bin/python3.12", script] + (["--fast"] if args.fast else [])
+    cmd = [sys.executable, script] + (["--fast"] if args.fast else [])
     return subprocess.call(cmd)
 
 
@@ -311,7 +312,7 @@ def cmd_ext_tools(args):
 def cmd_context(args):
     ws = workspace()
     if not ws:
-        print("[ddj] 无法确定工作区（无 /tmp/ddj_session.json 且当前目录无 工程文件/）")
+        print(f"[ddj] 无法确定工作区（无 {TOKEN} 且当前目录无 工程文件/）")
         return 1
     context_file = os.path.join(ws, CONTEXT_FILENAME)
     lines = ["# 叮咚鸡管线上下文（自动生成，请勿手改）", ""]
@@ -403,7 +404,7 @@ def cmd_context(args):
     lines.append("4. 引用进手稿前必审计（跨 ≥2 库核对）。")
     lines.append("5. 完成手稿必须生成 `结果文件/manuscript/literature_library.ris`。")
     lines.append("6. 外部服务不可用时执行降级策略并告知受影响部分。")
-    lines.append("7. 密钥从 `~/ddj/api_keys.json` 加载（`source ~/ddj/load_keys.sh`）。")
+    lines.append("7. 密钥从 `~/ddj/api_keys.json` 加载；MCP 统一由 `tools/mcp-bridge.mjs` 注入，Windows 不需要 bash/source。")
     lines.append("8. 动作前先查 `curl http://127.0.0.1:19999/api/status` 确认模块健康。")
 
     with open(context_file, "w", encoding="utf-8") as f:

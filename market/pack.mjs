@@ -8,8 +8,9 @@
  * 产出：
  *   market/packages/dsh-ddj-workbench-<v>.tgz      npm pack（直接打插件目录）
  *   market/packages/dsh-ddj-biomed-<v>.tgz         npm pack（**staging**：先把 cordis.patch.yml 换成 portable 版）
- *   market/packages/ddj-skills-1.0.0.tgz           tar -C ~/ddj skills
- *   market/packages/ddj-tools-1.0.0.tgz            tools/ biomed_bus/ load_keys.* windows/ ext_tools.template.json
+ *   market/packages/ddj-skills-<v>.tgz             tar -C ~/ddj skills
+ *   market/packages/ddj-tools-<v>.tgz              tools/ biomed_bus/ load_keys.* windows/ ext_tools.template.json
+ *   market/packages/ddj-mcp-<v>.tgz                mcp-servers/ + portable MCP catalog + mcp-bridge
  *   market/market.json                             清单（sha256/bytes/install 提示）
  *
  * 关键约束（别改）：
@@ -120,25 +121,28 @@ function main() {
   const biomedDir = path.join(PLUGINS, 'dsh-ddj-biomed')
   const wbPkg = readJson(path.join(workbenchDir, 'package.json'))
   const bmPkg = readJson(path.join(biomedDir, 'package.json'))
+  const skillsPkg = readJson(path.join(MARKET, 'publish', 'skills', 'package.json'))
+  const toolsPkg = readJson(path.join(MARKET, 'publish', 'tools', 'package.json'))
+  const mcpPkg = readJson(path.join(MARKET, 'publish', 'mcp', 'package.json'))
 
-  log('== 1/5 workbench（npm pack 源目录）')
+  log('== 1/6 workbench（npm pack 源目录）')
   const wbTgz = npmPack(workbenchDir, `dsh-ddj-workbench-${wbPkg.version}.tgz`)
   log(`  → ${path.basename(wbTgz)} ${bytes(wbTgz)} B`)
 
-  log('== 2/5 biomed（staging + portable preset + npm pack）')
+  log('== 2/6 biomed（staging + portable preset + npm pack）')
   const stage = stageBiomed(bmPkg.version)
   const bmTgz = npmPack(stage, `dsh-ddj-biomed-${bmPkg.version}.tgz`)
   log(`  → ${path.basename(bmTgz)} ${bytes(bmTgz)} B`)
 
-  log('== 3/5 skills')
-  const skillsTgz = tarBundle('ddj-skills-1.0.0.tgz', ['skills'], {
+  log('== 3/6 skills')
+  const skillsTgz = tarBundle(`ddj-skills-${skillsPkg.version}.tgz`, ['skills'], {
     excludes: ['__pycache__', '*.pyc', '.venv', 'node_modules', '.git', '*.bak', '*.bak-*', '.DS_Store'],
   })
   log(`  → ${path.basename(skillsTgz)} ${bytes(skillsTgz)} B`)
 
-  log('== 4/5 tools（含 windows 包装与 ext_tools.template.json）')
+  log('== 4/6 tools（含 windows 包装与 ext_tools.template.json）')
   const templatePath = writeExtToolsTemplate()
-  const toolsTgz = path.join(PKG_DIR, 'ddj-tools-1.0.0.tgz')
+  const toolsTgz = path.join(PKG_DIR, `ddj-tools-${toolsPkg.version}.tgz`)
   sh('tar', [
     '-czf', toolsTgz,
     '--exclude=__pycache__', '--exclude=*.pyc', '--exclude=node_modules',
@@ -153,7 +157,19 @@ function main() {
   ])
   log(`  → ${path.basename(toolsTgz)} ${bytes(toolsTgz)} B`)
 
-  log('== 5/5 market.json')
+  log('== 5/6 MCP 库（服务器源码 + portable 定义 + bridge）')
+  const mcpStage = path.join(BUILD, `mcp-${mcpPkg.version}`)
+  rmSync(mcpStage, { recursive: true, force: true })
+  mkdirSync(path.join(mcpStage, 'tools'), { recursive: true })
+  cpSync(path.join(DDJ, 'mcp-servers'), path.join(mcpStage, 'mcp-servers'), { recursive: true })
+  cpSync(path.join(DDJ, 'tools', 'mcp-bridge.mjs'), path.join(mcpStage, 'tools', 'mcp-bridge.mjs'))
+  cpSync(path.join(biomedDir, 'src', 'mcp-servers.json'), path.join(mcpStage, 'mcp-servers.json'))
+  cpSync(path.join(MARKET, 'publish', 'mcp', 'README.md'), path.join(mcpStage, 'README.md'))
+  cpSync(path.join(MARKET, 'publish', 'mcp', 'package.json'), path.join(mcpStage, 'package.json'))
+  const mcpTgz = npmPack(mcpStage, `ddj-mcp-${mcpPkg.version}.tgz`)
+  log(`  → ${path.basename(mcpTgz)} ${bytes(mcpTgz)} B`)
+
+  log('== 6/6 market.json')
   const packages = [
     {
       id: 'dsh-ddj-workbench',
@@ -179,8 +195,8 @@ function main() {
     },
     {
       id: 'ddj-skills',
-      name: 'ddj-skills',
-      version: '1.0.0',
+      name: skillsPkg.name,
+      version: skillsPkg.version,
       kind: 'skill-bundle',
       description: '叮咚鸡技能库（~/ddj/skills，DSH preset skillDir 一层扫描）',
       tarball: path.basename(skillsTgz),
@@ -190,14 +206,25 @@ function main() {
     },
     {
       id: 'ddj-tools',
-      name: 'ddj-tools',
-      version: '1.0.0',
+      name: toolsPkg.name,
+      version: toolsPkg.version,
       kind: 'tool-bundle',
       description: '叮咚鸡工具链（tools/ + 控制面 biomed_bus/ + load_keys + windows/ 包装 + ext_tools.template.json）',
       tarball: path.basename(toolsTgz),
       fileCount: countFilesInTgz(toolsTgz),
       sha256: sha256(toolsTgz),
       bytes: bytes(toolsTgz),
+    },
+    {
+      id: 'ddj-mcp',
+      name: mcpPkg.name,
+      version: mcpPkg.version,
+      kind: 'mcp-bundle',
+      description: '叮咚鸡 MCP 库（8 台服务器定义、服务源码和无需 bash/source 的启动桥）',
+      tarball: path.basename(mcpTgz),
+      fileCount: countFilesInTgz(mcpTgz),
+      sha256: sha256(mcpTgz),
+      bytes: bytes(mcpTgz),
     },
   ].map((item) => ({
     ...item,

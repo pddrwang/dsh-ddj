@@ -13,6 +13,9 @@
 原生 React 面板（**非 iframe**，使用 DSH 主题 token），并通过本地控制面 `127.0.0.1:19999`
 与项目数据交互。聊天/审批/会话沿用 DSH 自身能力（ddj-biomed 预设提供研究人格与技能）。
 
+0.7.2 起，Host 路径解析、DOCX 预览和调试脚本支持 Windows；DOCX 在无 `textutil` 时
+自动调用 `tools/docx_to_html.py`，不依赖 bash 或 Word 自动化。
+
 ## 组成
 
 ```text
@@ -22,10 +25,10 @@ dsh-ddj-workbench/
 ├── src/
 │   ├── shared.js         # ddjApi/useApi/useAction + Card/Btn/Chip/Field/Table/... + 样式
 │   ├── shell.js          # 页面壳、三层布局、sidebar.panellist + main + 右侧栏槽位注册
-│   └── modules/*.js      # 9 个在用的模块（全局 5 + 库 4），MODULES.push({ id, label, order, View })
+│   └── modules/*.js      # 8 个在用的模块（全局 4 + 库 4），MODULES.push({ id, label, order, View })
 ├── build.mjs             # 源码 → client.js
 ├── check.mjs             # 构建 + id/label/order + 禁止项（iframe/19999/硬编码色）检查
-├── smoke.mjs             # react-dom 无头渲染 9/9
+├── smoke.mjs             # react-dom 无头渲染 8/8
 └── smoke-ui.mjs          # jsdom 真实后端数据 + 全局控制 5 个模块交互冒烟（依赖 /tmp/ddj-smoke）
 ```
 
@@ -52,9 +55,9 @@ dsh-ddj-workbench/
    右侧栏是紧凑版：顶部模块下拉 + `主面板` 按钮，可与对话并排使用；每个会话各自记住布局。
 3. **对话**：概览页与后续页的「在对话中继续」直接切回 DSH Chat。
 
-## 模块（9 个在用）
+## 模块（8 个在用）
 
-- 全局控制（5）：设置、知识库、技能 / MCP、API 库、后端管理。
+- 全局控制（4）：设置、知识库、技能 / MCP、运行环境。
 - 项目库（4，右侧栏使用）：结果（结论库）、文献、绘图（图表库）、手稿；知识库模块同时供
   「项目知识库」tab 复用。
 - 已裁撤的旧模块（概览/立项/计划/管线/影像组学/后续/移动端/工具/项目资料）已归档到
@@ -67,7 +70,7 @@ GET  /ddj-api/api/*                     → 127.0.0.1:19999（维护 ddj_context
 GET  /ddj-host/health                   → {ok, workspace, features}
 GET  /ddj-host/fs/list?path=<相对路径>   → 项目内目录（拒绝越界/符号链接逃逸）
 GET  /ddj-host/fs/read?path=<相对路径>   → 文本（≤2MB，超出截断 200KB）
-GET  /ddj-host/docx?path=<相对路径.docx> → textutil → HTML（不可用 501）
+GET  /ddj-host/docx?path=<相对路径.docx> → macOS textutil；其他平台走 tools/docx_to_html.py
 GET  /ddj-host/remote/status            → DSH Remote 插件版本/已信任设备/在线状态（合并本机状态文件与 host.log，无密钥）
 GET  /ddj-host/authors                  → ~/ddj/submissions/工程文件/authors.json
 POST /ddj-host/authors {authors:[...]}   → 原子写入（tmp + rename）
@@ -78,9 +81,9 @@ POST /ddj-host/authors {authors:[...]}   → 原子写入（tmp + rename）
 ```bash
 cd ~/ddj/plugins/dsh-ddj-workbench
 node build.mjs
-node check.mjs        # 期望：modules: 9/9; failures: 0
-node smoke.mjs        # 期望：SMOKE OK
-node smoke-ui.mjs     # 期望：modules: 5; broken: 0
+node check.mjs        # 期望：modules: 8/8; failures: 0
+node smoke.mjs        # 期望：modules: 8; rendered: 8; SMOKE OK
+node smoke-ui.mjs     # 期望：broken: 0
 node smoke-dashboard.mjs  # 期望：审计卡 / DSH Remote 卡展开 errors=0、详情出现（手稿在此环境显示宿主未就绪属预期）
 ```
 
@@ -90,10 +93,10 @@ node smoke-dashboard.mjs  # 期望：审计卡 / DSH Remote 卡展开 errors=0�
 - 改了 Host `index.js` 或新增 `/ddj-host` 路由需**重启 DSH 应用**；只改客户端模块刷新页面即可。
 - 回滚：`remove_bundle @local/dsh-ddj-workbench`（工作台消失，不影响 ddj-biomed 预设与后端）。
 
-## 已验证（2026-11-04）
+## 已验证（2026-12-02）
 
-- 15 个模块 `node smoke.mjs` 无头渲染全过；`smoke-ui.mjs` 用真实后端数据逐页交互 15/15。
-- GUI 验收：14 个原有标签页全部正常（含手稿的 `/ddj-host` 能力），新增「后续」页刷新后正常。
+- 8 个模块 `node smoke.mjs` 无头渲染全过；主面板和右侧栏注册通过。
+- Windows 静态契约：DOCX 标准库预览、venv `Scripts/bin` 双布局、`npx.cmd` 启动路径。
 - 右侧栏：`ddj-workbench` tab 类型经 `ctx.sidebarRightTabs.register` 注册、`ctx.sidebarRight.openTab` 打开，GUI 已确认可显示并可与对话并排。
 - 数据通道：同源 `/ddj-api` 代理绕开后端 Origin 校验；实际读到项目管线/问题/结论等真实数据。
 - 2026-11-06：主面板侧边栏按扩展前端格式重排；新增分组导航、折叠状态持久化和项目状态栏，

@@ -33,6 +33,7 @@ const readJSON = (p) => JSON.parse(readFileSync(p, 'utf8'))
 const writeJSON = (p, v) => writeFileSync(p, JSON.stringify(v, null, 2) + '\n')
 
 // 1) 构建
+run('node', [path.join(MARKET, 'verify-windows.mjs')])
 run('node', ['build.mjs'], { cwd: path.join(ROOT, 'plugins/dsh-ddj-workbench') })
 run('node', ['build-presets.mjs'], { cwd: path.join(ROOT, 'plugins/dsh-ddj-biomed') })
 
@@ -60,7 +61,7 @@ published.index = {
   note: 'DSH：插件 → 实验性插件 → 自定义插件索引（开启）→ 发现 → 添加索引源 → 粘贴上面的 Pages URL',
 }
 published.packages = catalog.packages.map((p) => ({
-  name: p.kind === 'dsh-plugin' ? `@drwdz/${p.id}` : p.id,
+  name: p.name.startsWith('@local/') ? `@drwdz/${p.id}` : p.name,
   version: p.version,
   kind: p.kind,
   tarball: p.tarball,

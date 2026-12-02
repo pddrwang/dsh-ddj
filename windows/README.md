@@ -3,6 +3,10 @@
 本目录（`<根目录>\windows`）放 Windows 用的启动包装。目标：**不需要 bash / 不需要 `source`**，
 MCP 服务器、`ddj`、`wps-cli`、`bsf`、`cochrane` 全部在 cmd 与 PowerShell 里可用。
 
+安装包至少包括四类：前端/DSH 插件、`ddj-tools` 控制面、`ddj-skills` 技能库和
+`ddj-mcp` MCP 服务器库。MCP 库解压到同一个 `DDJ_ROOT`，以便 portable preset
+从 `${DDJ_ROOT}/tools/mcp-bridge.mjs` 与 `${DDJ_ROOT}/mcp-servers/` 启动服务器。
+
 > 根目录约定：本文用 `C:\ddj` 举例。实际位置任意，用环境变量 `DDJ_ROOT` 指过去即可。
 > 包装器会按 `%DDJ_ROOT%` → 脚本上级目录 → `%USERPROFILE%\ddj` 的顺序自动找。
 

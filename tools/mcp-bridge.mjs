@@ -45,7 +45,7 @@ import os from "node:os";
 import path from "node:path";
 import process from "node:process";
 
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const IS_WIN = process.platform === "win32";
 
 class BridgeError extends Error {}
@@ -327,7 +327,15 @@ function resolveCommand(opts) {
     if (spec.path) {
       const isName = !path.isAbsolute(spec.path) && !spec.path.includes("/") && !spec.path.includes("\\");
       if (isName) {
-        return { root, cmd: spec.path, args: pass, note: "PATH 可执行文件", python: null, expander: ex };
+        const found = findOnPath([spec.path]);
+        return {
+          root,
+          cmd: found || spec.path,
+          args: pass,
+          note: found ? `PATH 可执行文件 ${found}` : "PATH 可执行文件（运行时再解析）",
+          python: null,
+          expander: ex,
+        };
       }
       const p = path.resolve(spec.path);
       if (!fs.existsSync(p)) throw new BridgeError(`--exec 指定的文件不存在：${p}`);
@@ -425,13 +433,21 @@ function parseEnvFlags(pairs, ex) {
 // 启动
 // ---------------------------------------------------------------------------
 
+function quoteCmdArg(value) {
+  const text = String(value);
+  if (text === "") return '""';
+  return `"${text.replace(/(["^&|<>()%!])/g, "^$1")}"`;
+}
+
 function wrapForShell(cmd, args) {
   const lower = cmd.toLowerCase();
   if (lower.endsWith(".ps1")) {
-    return { cmd: "powershell", args: ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", cmd, ...args] };
+    const powershell = findOnPath(["pwsh", "powershell"]) || "powershell.exe";
+    return { cmd: powershell, args: ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File", cmd, ...args] };
   }
   if (lower.endsWith(".cmd") || lower.endsWith(".bat")) {
-    return { cmd: "cmd.exe", args: ["/c", cmd, ...args] };
+    const commandLine = [cmd, ...args].map(quoteCmdArg).join(" ");
+    return { cmd: process.env.ComSpec || "cmd.exe", args: ["/d", "/s", "/c", commandLine] };
   }
   return { cmd, args };
 }
@@ -492,7 +508,7 @@ function main() {
 
   let child;
   try {
-    child = spawn(cmd, args, { stdio: "inherit", env: childEnv });
+    child = spawn(cmd, args, { stdio: "inherit", env: childEnv, windowsHide: true });
   } catch (e) {
     process.stderr.write(`[mcp-bridge] 启动失败：${cmd}：${e.message}\n`);
     return 127;

@@ -15,6 +15,7 @@ import re as _re
 import secrets
 import subprocess
 import sys
+import tempfile
 import threading
 import time
 import urllib.parse
@@ -23,7 +24,7 @@ import urllib.request
 import ddj_state
 from ddj_audit import step_completion_check, verify_manifest_chain
 from ddj_citations import citation_status
-from ddj_common import BALANCE_URL, KEY_STORE, PORT
+from ddj_common import BALANCE_URL, DDJ_ROOT, KEY_STORE, PORT, open_path, venv_python
 from ddj_conclusions import conclusion_trace, conclusions_audit, conclusions_load, conclusions_reconcile, conclusions_upsert
 from ddj_content import api_inventory, literature_list, literature_ris_export
 from ddj_exttools import ext_tools_with_availability
@@ -302,11 +303,17 @@ def _manuscript_docx(relative):
         return {"ok": False, "error": "not_a_file"}
     if not target.lower().endswith(".docx"):
         return {"ok": False, "error": "unsupported_type"}
-    textutil = "/usr/bin/textutil"
-    if not os.path.exists(textutil):
-        return {"ok": False, "error": "converter_unavailable"}
+    textutil = "/usr/bin/textutil" if sys.platform == "darwin" else ""
+    if textutil and os.path.exists(textutil):
+        command = [textutil, "-convert", "html", "-stdout", target]
+    else:
+        converter = os.path.join(DDJ_ROOT, "tools", "docx_to_html.py")
+        if not os.path.isfile(converter):
+            return {"ok": False, "error": "converter_unavailable",
+                    "message": "缺少 tools/docx_to_html.py；请安装当前 ddj-tools 包"}
+        command = [sys.executable, converter, target]
     try:
-        result = subprocess.run([textutil, "-convert", "html", "-stdout", target], capture_output=True, timeout=30)
+        result = subprocess.run(command, capture_output=True, timeout=30)
     except Exception as exc:
         return {"ok": False, "error": "convert_failed", "message": str(exc)}
     if result.returncode != 0:
@@ -840,14 +847,14 @@ class BusHandler(http.server.BaseHTTPRequestHandler):
                                     f"{result.get('records')} 条 → {result.get('path')}")
                 self._json(result)
         elif path == "/api/plot/list":
-            d = "/tmp/ddj_plot_samples"
+            d = os.path.join(tempfile.gettempdir(), "ddj_plot_samples")
             files = sorted(os.listdir(d)) if os.path.isdir(d) else []
             files = [f for f in files if not f.endswith("_files")]
             self._json({"files": files[-24:]})
         elif path == "/api/plot/img":
             name = params.get("name", "")
             safe = os.path.basename(name)
-            fp = os.path.join("/tmp/ddj_plot_samples", safe)
+            fp = os.path.join(tempfile.gettempdir(), "ddj_plot_samples", safe)
             if safe and os.path.isfile(fp):
                 import base64 as _b64
                 with open(fp, "rb") as f:
@@ -873,7 +880,7 @@ class BusHandler(http.server.BaseHTTPRequestHandler):
                 try:
                     import subprocess as _sp
                     import base64 as _b64
-                    py = os.path.join(os.path.expanduser("~"), "ddj", "venvs", "ds-stats", "bin", "python")
+                    py = venv_python("ds-stats")
                     thumb_script = os.path.join(os.path.expanduser("~"), "ddj", "tools", "plot", "make_thumbs.py")
                     pngs = [os.path.join(d, f) for f in sorted(os.listdir(d)) if _re.search(r"\.(png|jpe?g|webp)$", f, _re.I)]
                     if os.path.isfile(py) and os.path.isfile(thumb_script) and pngs:
@@ -1090,7 +1097,11 @@ class BusHandler(http.server.BaseHTTPRequestHandler):
                 self._json({"status": "error", "message": f"Path not found: {target or ''}"}, 400)
                 return True
             target = os.path.abspath(os.path.expanduser(target))
-            subprocess.run(["open", target], check=False)
+            try:
+                open_path(target)
+            except Exception as exc:
+                self._json({"status": "error", "message": f"无法打开路径：{exc}"}, 500)
+                return True
             self._json({"status": "ok", "path": target})
         elif path in ("/api/set-context", "/api/scan-workspace"):
             target = data.get("path") if isinstance(data, dict) else None
@@ -1283,7 +1294,7 @@ class BusHandler(http.server.BaseHTTPRequestHandler):
                 self._json({"ok": False, "text": f"plot check failed: {e}"})
         elif path == "/api/plot/generate":
             ws = _pipeline_workspace()
-            py = os.path.join(os.path.expanduser("~"), "ddj", "venvs", "ds-stats", "bin", "python")
+            py = venv_python("ds-stats")
             script = os.path.join(os.path.expanduser("~"), "ddj", "tools", "plot", "plot_from_csv.py")
             csv = str(data.get("csv") or "").strip()
             if not csv or not os.path.isfile(csv):

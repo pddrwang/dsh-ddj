@@ -972,7 +972,7 @@ window.__ModuleLoader__.load({
               { label: '工作区路径' },
               h(Input, {
                 value: form.workspace,
-                placeholder: '/Users/you/project 或 ~/project',
+                placeholder: '/path/to/project、C:\\path\\to\\project 或 ~/project',
                 onChange: (event) => setField('workspace', event.target.value),
               }),
             ),

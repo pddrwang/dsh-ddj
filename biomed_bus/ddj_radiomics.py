@@ -16,7 +16,7 @@ import os
 import subprocess
 import time
 
-from ddj_common import atomic_write_json, atomic_write_text
+from ddj_common import atomic_write_json, atomic_write_text, venv_python
 
 MODALITIES = [
     {"id": "T1", "label": "T1加权", "note": "结构序列"},
@@ -35,7 +35,7 @@ MANIFEST_FILE = os.path.join(RADIOMICS_DIR, "dataset_manifest.json")
 FEATURE_FILE = os.path.join("结果文件", "data", "radiomics_features.csv")
 FEATURE_CONFIG = os.path.join(RADIOMICS_DIR, "feature_config.yaml")
 WORKER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "radiomics_worker.py")
-RADIOMICS_PY = os.path.join(os.path.expanduser("~"), "ddj", "venvs", "radiomics", "bin", "python")
+RADIOMICS_PY = venv_python("radiomics")
 
 
 def _json(path, default):
@@ -108,7 +108,7 @@ def _mask_map(ws):
 
 
 def radiomics_dependencies():
-    if not os.path.isfile(RADIOMICS_PY):
+    if not RADIOMICS_PY or not os.path.isfile(RADIOMICS_PY):
         return {"ok": False, "python": RADIOMICS_PY, "missing": ["radiomics venv"]}
     try:
         proc = subprocess.run(

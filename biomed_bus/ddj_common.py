@@ -6,6 +6,10 @@
 
 import json
 import os
+import platform
+import shutil
+import subprocess
+import tempfile
 import threading
 from pathlib import Path
 
@@ -15,7 +19,8 @@ KEY_STORE = Path(os.environ.get("DDJ_KEY_STORE") or (Path.home() / "ddj" / "api_
 HOST = "127.0.0.1"
 PORT = 19999
 BALANCE_URL = "https://api.deepseek.com/user/balance"
-SESSION_TOKEN = Path(os.environ.get("DDJ_SESSION_TOKEN") or "/tmp/ddj_session.json")
+DDJ_ROOT = Path(os.environ.get("DDJ_ROOT") or (Path.home() / "ddj"))
+SESSION_TOKEN = Path(os.environ.get("DDJ_SESSION_TOKEN") or (Path(tempfile.gettempdir()) / "ddj_session.json"))
 
 # 知识库（两级）路径与文件名约定：全局库 + 各项目库共用。
 KB_ROOT = os.environ.get("DDJ_KB_ROOT") or os.path.join(os.path.expanduser("~"), "ddj", "kb")
@@ -26,6 +31,43 @@ HANDOFF_FILENAME = "交接班.md"
 PREFERENCES_PATH = os.environ.get("DDJ_PREFERENCES") or os.path.join(os.path.expanduser("~"), "ddj", "preferences.json")
 
 _PERSISTENCE_LOCK = threading.RLock()
+
+
+def venv_python(venv_name, root=None):
+    """Return a venv Python across Windows (`Scripts`) and POSIX (`bin`) layouts."""
+    base = Path(root or DDJ_ROOT) / "venvs" / str(venv_name)
+    candidates = [
+        base / "Scripts" / "python.exe",
+        base / "Scripts" / "python3.exe",
+        base / "bin" / "python",
+        base / "bin" / "python3",
+        base / "bin" / "python3.12",
+        base / "bin" / "python3.13",
+        base / "python.exe",
+    ]
+    return str(next((candidate for candidate in candidates if candidate.is_file()), ""))
+
+
+def find_executable(names):
+    """Resolve the first executable from PATH, platform-independently."""
+    if isinstance(names, str):
+        names = [names]
+    for name in names:
+        found = shutil.which(name)
+        if found:
+            return found
+    return ""
+
+
+def open_path(target):
+    """Open a file or directory with the platform's native handler."""
+    value = os.fspath(target)
+    system = platform.system().lower()
+    if system == "windows":
+        os.startfile(value)  # type: ignore[attr-defined]
+        return
+    command = ["open", value] if system == "darwin" else ["xdg-open", value]
+    subprocess.Popen(command, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
 def atomic_write_json(path, data):

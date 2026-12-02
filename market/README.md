@@ -1,11 +1,11 @@
 # 叮咚鸡市场包（ddj market）
 
-本目录把叮咚鸡套件打成 4 个**自包含**安装包，并带**打包守卫**（密钥/私有数据/本机路径扫描）。
+本目录把叮咚鸡套件打成 5 个**自包含**安装包，并带**打包守卫**（密钥/私有数据/本机路径扫描）。
 
 ```
 market/
   market.json          # 清单：id/name/version/kind/tarball/sha256/bytes/install
-  packages/*.tgz       # 4 个安装包
+  packages/*.tgz       # 5 个安装包
   pack.mjs             # 打包器（打包完自动调用 verify.mjs）
   verify.mjs           # 守卫：归档清单 + 密钥扫描 + 本机路径检查 + manifest 一致性
   README.md            # 本文件：安装 / 卸载 / 升级
@@ -16,10 +16,11 @@ market/
 
 | 包 | kind | 装到 | 说明 |
 | --- | --- | --- | --- |
-| `dsh-ddj-workbench-0.7.0.tgz` | `dsh-plugin` | DSH profile 的 `node_modules`（经插件管理器） | 研究工作台主面板：仪表盘（科学问题/计划管线/结论成果/后续再研究/项目体检）、结论库/文献库/图表库/手稿库/项目知识库、设置/全局知识库/技能/运行环境 |
-| `dsh-ddj-biomed-1.2.0.tgz` | `dsh-plugin` | 同上 | 生物医学研究 preset：persona + 技能目录 + MCP 服务器定义（`cordis.patch.yml` 为 **portable** 版，占位符 `${DDJ_ROOT}`/`${HOME}` 由 `tools/mcp-bridge.mjs` 运行期展开） |
-| `ddj-skills-1.0.0.tgz` | `skill-bundle` | `~/ddj/skills/`（DSH preset 的 `skillDir`） | 技能库（一层扫描，`SKILL.md` 在目录根） |
-| `ddj-tools-1.0.0.tgz` | `tool-bundle` | `~/ddj/`（解压后即 `tools/ biomed_bus/ load_keys.* windows/`） | 控制面 `biomed_bus/`、CLI 工具 `tools/`、凭据加载脚本、Windows 包装 `windows/`、`ext_tools.template.json` |
+| `dsh-ddj-workbench-0.7.2.tgz` | `dsh-plugin` | DSH profile 的 `node_modules`（经插件管理器） | 研究工作台主面板：闭环 UI、资料库、手稿预览与 Windows 兼容 Host |
+| `dsh-ddj-biomed-1.2.2.tgz` | `dsh-plugin` | 同上 | persona、4 个研究 preset、技能目录与 8 台 MCP；portable 配置不写死用户路径 |
+| `ddj-skills-1.1.0.tgz` | `skill-bundle` | `~/ddj/skills/`（DSH preset 的 `skillDir`） | 40 个规范技能，浏览器/绘图脚本支持 Windows 临时目录 |
+| `ddj-tools-1.1.0.tgz` | `tool-bundle` | `~/ddj/`（解压后即 `tools/ biomed_bus/ load_keys.* windows/`） | 控制面、CLI、DOCX 预览、绘图检查、Self-check 与 Windows 包装 |
+| `ddj-mcp-1.1.0.tgz` | `mcp-bundle` | `~/ddj/`（解压出 `mcp-servers/` 与 `tools/mcp-bridge.mjs`） | MCP 服务器源码、8 台服务器定义与跨平台启动桥 |
 
 依赖：
 - **Node.js ≥ 22**（DSH 自带运行时亦可）。
@@ -30,22 +31,23 @@ market/
 ## 安装（macOS / Linux）
 
 ```bash
-# 0) 前置：把四个包解到临时目录
+# 0) 前置：把五个包解到临时目录
 mkdir -p /tmp/ddj-market && tar -xzf market.json 所在的目录/packages/*.tgz -C /tmp/ddj-market   # 按需逐个解
 
 # 1) plugin_manager 安装插件包（file: + 绝对路径）
 #    DSH 的插件管理器接口（GUI/CLI 均可）：install_bundle
 #    示例（把 <abs> 换成本机绝对路径）：
-#      file:/Users/<you>/ddj/market/packages/dsh-ddj-workbench-0.7.0.tgz
-#      file:/Users/<you>/ddj/market/packages/dsh-ddj-biomed-1.2.0.tgz
-dsh plugin --profile web add file:/absolute/path/dsh-ddj-workbench-0.7.0.tgz
-dsh plugin --profile web add file:/absolute/path/dsh-ddj-biomed-1.2.0.tgz
+#      file:/Users/<you>/ddj/market/packages/dsh-ddj-workbench-0.7.2.tgz
+#      file:/Users/<you>/ddj/market/packages/dsh-ddj-biomed-1.2.2.tgz
+dsh plugin --profile web add file:/absolute/path/dsh-ddj-workbench-0.7.2.tgz
+dsh plugin --profile web add file:/absolute/path/dsh-ddj-biomed-1.2.2.tgz
 
 # 2) 技能库
-mkdir -p ~/ddj && tar -xzf packages/ddj-skills-1.0.0.tgz -C ~/ddj     # 解出 ~/ddj/skills
+mkdir -p ~/ddj && tar -xzf packages/ddj-skills-1.1.0.tgz -C ~/ddj     # 解出 ~/ddj/skills
+mkdir -p ~/ddj && tar -xzf packages/ddj-mcp-1.1.0.tgz -C ~/ddj --strip-components=1
 
 # 3) 工具链（控制面 + CLI + Windows 包装）
-mkdir -p ~/ddj && tar -xzf packages/ddj-tools-1.0.0.tgz -C ~/ddj
+mkdir -p ~/ddj && tar -xzf packages/ddj-tools-1.1.0.tgz -C ~/ddj
 #    然后在 DSH preset 里把 skillDir 指向 ~/ddj/skills；MCP 走 tools/mcp-bridge.mjs（见下）
 
 # 4) 重启 DSH 桌面端，右侧栏应出现「叮咚鸡」面板
@@ -69,12 +71,13 @@ MCP 服务器（`biomed` 包的 portable `cordis.patch.yml` 已按下面的写�
 ```powershell
 # 0) 解包
 New-Item -ItemType Directory -Force $env:TEMP\ddj-market | Out-Null
-tar -xzf .\packages\ddj-tools-1.0.0.tgz -C $env:TEMP\ddj-market
+tar -xzf .\packages\ddj-tools-1.1.0.tgz -C $env:TEMP\ddj-market
 
 # 1) 工具链落到 %USERPROFILE%\ddj
 New-Item -ItemType Directory -Force "$env:USERPROFILE\ddj" | Out-Null
-tar -xzf .\packages\ddj-tools-1.0.0.tgz -C "$env:USERPROFILE\ddj"
-tar -xzf .\packages\ddj-skills-1.0.0.tgz -C "$env:USERPROFILE\ddj"
+tar -xzf .\packages\ddj-tools-1.1.0.tgz -C "$env:USERPROFILE\ddj"
+tar -xzf .\packages\ddj-mcp-1.1.0.tgz -C "$env:USERPROFILE\ddj" --strip-components=1
+tar -xzf .\packages\ddj-skills-1.1.0.tgz -C "$env:USERPROFILE\ddj"
 
 # 2) 包装脚本（windows\ 目录）：把 ddj.cmd / wps-cli.cmd 放进 PATH 上的目录
 #    %USERPROFILE%\ddj\windows\ddj.cmd  —— 等价于 macOS/Linux 的 ~/.local/bin/ddj
@@ -82,8 +85,8 @@ $env:PATH = "$env:USERPROFILE\ddj\windows;$env:PATH"
 ddj status
 
 # 3) 插件包
-dsh plugin --profile web add file:C:/Users/<you>/ddj/market/packages/dsh-ddj-workbench-0.7.0.tgz
-dsh plugin --profile web add file:C:/Users/<you>/ddj/market/packages/dsh-ddj-biomed-1.2.0.tgz
+dsh plugin --profile web add file:C:/Users/<you>/ddj/market/packages/dsh-ddj-workbench-0.7.2.tgz
+dsh plugin --profile web add file:C:/Users/<you>/ddj/market/packages/dsh-ddj-biomed-1.2.2.tgz
 
 # 4) 重启 DSH 桌面端
 ```
@@ -117,7 +120,7 @@ rm -rf ~/ddj/skills ~/ddj/tools ~/ddj/biomed_bus ~/ddj/windows      # 只删包�
 ## 重新打包 / 自检
 
 ```bash
-node ~/ddj/market/pack.mjs        # 打包 4 个包 → 写 market.json → 自动跑 verify.mjs
+node ~/ddj/market/pack.mjs        # 打包 5 个包 → 写 market.json → 自动跑 verify.mjs
 node ~/ddj/market/verify.mjs      # 只跑守卫（校验 packages/ + market.json 一致性）
 node ~/ddj/market/verify.mjs path/to/some.tgz   # 校验单个包（负向测试用）
 ```
@@ -128,16 +131,17 @@ node ~/ddj/market/verify.mjs path/to/some.tgz   # 校验单个包（负向测试
 
 ---
 
-## 已发布（2026-11-30，npm 公共 registry）
+## 已发布（2026-12-02，npm 公共 registry）
 
-四个包已发布到 npm（作者 `drwdz`），可直接安装：
+五个包已发布到 npm（作者 `drwdz`），可直接安装：
 
 | 包 | 版本 | 安装 spec |
 |---|---|---|
-| `@drwdz/dsh-ddj-workbench` | 0.7.1 | `@drwdz/dsh-ddj-workbench@0.7.1`（DSH 插件） |
-| `@drwdz/dsh-ddj-biomed` | 1.2.1 | `@drwdz/dsh-ddj-biomed@1.2.1`（DSH 预设） |
-| `@drwdz/ddj-skills` | 1.0.0 | `@drwdz/ddj-skills@1.0.0`（解压到 `~/ddj/skills`） |
-| `@drwdz/ddj-tools` | 1.0.0 | `@drwdz/ddj-tools@1.0.0`（解压到 `~/ddj`） |
+| `@drwdz/dsh-ddj-workbench` | 0.7.2 | `@drwdz/dsh-ddj-workbench@0.7.2`（DSH 插件） |
+| `@drwdz/dsh-ddj-biomed` | 1.2.2 | `@drwdz/dsh-ddj-biomed@1.2.2`（DSH 预设） |
+| `@drwdz/ddj-skills` | 1.1.0 | `@drwdz/ddj-skills@1.1.0`（解压到 `~/ddj/skills`） |
+| `@drwdz/ddj-tools` | 1.1.0 | `@drwdz/ddj-tools@1.1.0`（解压到 `~/ddj`） |
+| `@drwdz/ddj-mcp` | 1.1.0 | `@drwdz/ddj-mcp@1.1.0`（解压到 `~/ddj`，提供 MCP 服务器与 bridge） |
 
 - 机读清单：`market/published.json`；`npm pack <spec>` 可离线取包。
 - DSH 内安装：`plugin_manager install_bundle`，target 填上面的 spec（或 `file:` 指向 `packages/*.tgz`）。

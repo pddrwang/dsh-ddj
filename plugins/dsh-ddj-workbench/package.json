@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-ddj-workbench",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "private": true,
   "description": "叮咚鸡研究工作台 for DSH Desktop: the VS Code workbench ported into a native DSH main panel, with a loopback API bridge to the biomed control plane.",
   "type": "module",

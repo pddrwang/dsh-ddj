@@ -15,8 +15,9 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 
-const root = path.dirname(new URL(import.meta.url).pathname)
+const root = path.dirname(fileURLToPath(import.meta.url))
 const read = (rel) => readFileSync(path.join(root, rel), 'utf8')
 const DDJ_ROOT = (process.env.DDJ_ROOT || path.join(homedir(), 'ddj')).replace(/\/+$/, '')
 const OUT = path.join(root, 'cordis.patch.yml')
@@ -69,12 +70,13 @@ function personaRow(preset) {
 }
 
 function skillRow() {
+  const portableSkillDir = "!!js ((process.env.DDJ_ROOT || ((process.env.USERPROFILE || process.env.HOME || process.cwd()) + '/ddj')).replace(/[\\\\/]+$/, '') + '/skills')"
   return [
     '          - id: skill-filesystem',
     "            name: '@deepseek-ai/dsh-skill-filesystem'",
     '            config:',
     '              customSkillDirs:',
-    `                - '${PORTABLE ? '${DDJ_ROOT}/skills' : path.join(DDJ_ROOT, 'skills')}'`,
+    `                - ${PORTABLE ? portableSkillDir : yamlString(path.join(DDJ_ROOT, 'skills'))}`,
   ].join('\n')
 }
 
