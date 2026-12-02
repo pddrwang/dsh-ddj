@@ -131,9 +131,9 @@ node ~/ddj/market/verify.mjs path/to/some.tgz   # 校验单个包（负向测试
 
 ---
 
-## 已发布（2026-12-02，npm 公共 registry）
+## 本次发布清单（2026-12-02）
 
-五个包已发布到 npm（作者 `drwdz`），可直接安装：
+目标发布到 npm 公共 registry（作者 `drwdz`）。安装前以 registry 实际可查询版本为准：
 
 | 包 | 版本 | 安装 spec |
 |---|---|---|
