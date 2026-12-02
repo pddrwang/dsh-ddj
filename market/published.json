@@ -1,7 +1,28 @@
 {
-  "generatedAt": "2026-12-02T01:02:30.238Z",
+  "generatedAt": "2026-12-02T01:11:42.299Z",
   "registry": "https://registry.npmjs.org",
   "publisher": "drwdz",
+  "verifiedAt": "2026-12-02T01:22:12Z",
+  "audit": {
+    "status": "passed",
+    "scope": "local archives and registry-downloaded archives",
+    "checks": [
+      "credential filenames",
+      "provider token patterns",
+      "private key patterns",
+      "local user paths",
+      "research project data paths"
+    ]
+  },
+  "verification": {
+    "registryMetadata": "passed",
+    "registryDownload": "passed",
+    "criticalFiles": "passed",
+    "pythonSyntax": "passed",
+    "mcpBridgeHelp": "passed",
+    "windowsWrapperStaticChecks": "7/7 passed",
+    "nativeWindowsRuntime": "not verified"
+  },
   "packages": [
     {
       "name": "@drwdz/dsh-ddj-workbench",
@@ -9,7 +30,17 @@
       "kind": "dsh-plugin",
       "tarball": "dsh-ddj-workbench-0.7.2.tgz",
       "sha256": "ecb5d2ecd2cbd94230bdb6bde6c491ffff0e6165fd8fdfc5e54748e509b9b0f8",
-      "bytes": 173597
+      "bytes": 173597,
+      "registry": {
+        "name": "@drwdz/dsh-ddj-workbench",
+        "version": "0.7.2",
+        "status": "published",
+        "tarball": "https://registry.npmjs.org/@drwdz/dsh-ddj-workbench/-/dsh-ddj-workbench-0.7.2.tgz",
+        "integrity": "sha512-MAIvFUUMqG/pMCou2WmI6flH6bA1MUqWWvMR5z9J37l+4uSlHkVdOzEKM8QbR12/EH77dhn52ySpQ/NE5ZqUrw==",
+        "shasum": "a595ec3d14d4fa717ad8f7d37c87ed4c5580f130",
+        "unpackedSize": 725351,
+        "fileCount": 21
+      }
     },
     {
       "name": "@drwdz/dsh-ddj-biomed",
@@ -17,23 +48,53 @@
       "kind": "dsh-plugin",
       "tarball": "dsh-ddj-biomed-1.2.2.tgz",
       "sha256": "291638b0cea1296bbbdebadbd55694b0a7de99997c3d552495275b21dc629c8a",
-      "bytes": 25513
+      "bytes": 25513,
+      "registry": {
+        "name": "@drwdz/dsh-ddj-biomed",
+        "version": "1.2.2",
+        "status": "published",
+        "tarball": "https://registry.npmjs.org/@drwdz/dsh-ddj-biomed/-/dsh-ddj-biomed-1.2.2.tgz",
+        "integrity": "sha512-vJ/56pdVnOmQWZCXz9OjxjvD0olQ1MhBn8luM77e1GqyHiy9UhyAPvp5OoCFiU4AtTu5VYtRLdylq5xfXe5PXQ==",
+        "shasum": "c0436b1c6a382acaa7fbb7c6e4a48b787b297cb8",
+        "unpackedSize": 99776,
+        "fileCount": 16
+      }
     },
     {
       "name": "@drwdz/ddj-skills",
       "version": "1.1.0",
       "kind": "skill-bundle",
       "tarball": "ddj-skills-1.1.0.tgz",
-      "sha256": "b77f64ccaab7ff438359db1753131757f4d40aa28b7b71a66e5f5e5066874002",
-      "bytes": 1352851
+      "sha256": "256bb3bac6ef50eca6711fee89abac320cfb9347a8f419c59a41ba383d597320",
+      "bytes": 1352851,
+      "registry": {
+        "name": "@drwdz/ddj-skills",
+        "version": "1.1.0",
+        "status": "published",
+        "tarball": "https://registry.npmjs.org/@drwdz/ddj-skills/-/ddj-skills-1.1.0.tgz",
+        "integrity": "sha512-qBbNDScn3ii5Iinr13u/WlsaezXFQ0xTg2z/hH72ufccf1LJy1zJBPb5zsIN0tZcnuDNQi3llMixPMJGKs7HPA==",
+        "shasum": "9a6340cb78fe82e663603fe5242de9142e82593d",
+        "unpackedSize": 4431220,
+        "fileCount": 422
+      }
     },
     {
       "name": "@drwdz/ddj-tools",
       "version": "1.1.0",
       "kind": "tool-bundle",
       "tarball": "ddj-tools-1.1.0.tgz",
-      "sha256": "7d33a7c2037277da182625535584486228daf214d7f55eee16770be53d65b751",
-      "bytes": 1592510
+      "sha256": "6fb4de2759985ec347acc85c38d941af404aeea382b5aac0564e98bf6b499d89",
+      "bytes": 1592510,
+      "registry": {
+        "name": "@drwdz/ddj-tools",
+        "version": "1.1.0",
+        "status": "published",
+        "tarball": "https://registry.npmjs.org/@drwdz/ddj-tools/-/ddj-tools-1.1.0.tgz",
+        "integrity": "sha512-d4WDRK/4qQa05MlKdtttq68ukd/anzwRKl6gQgUiMUW8jBie5KUq7MgpCP4iDkBYoEpUpN4E6iPpGJxs3X83BA==",
+        "shasum": "bae920bfb97ad1820a7d889a553e235fc6e20b0d",
+        "unpackedSize": 2069917,
+        "fileCount": 282
+      }
     },
     {
       "name": "@drwdz/ddj-mcp",
@@ -41,7 +102,17 @@
       "kind": "mcp-bundle",
       "tarball": "ddj-mcp-1.1.0.tgz",
       "sha256": "97d2b4a01c9f5264297f11b6d78e8953baa3fa8dd32e09d5c6aa3329ed919b8c",
-      "bytes": 22676
+      "bytes": 22676,
+      "registry": {
+        "name": "@drwdz/ddj-mcp",
+        "version": "1.1.0",
+        "status": "published",
+        "tarball": "https://registry.npmjs.org/@drwdz/ddj-mcp/-/ddj-mcp-1.1.0.tgz",
+        "integrity": "sha512-giXnsl7BfTj6WW814YiX2hFydPAt2VKDOn7ZAJSV1QHeh4GIIWxWz8klrnMKSSQihwDFTFy+ta9cKyje4HbWZw==",
+        "shasum": "3546eb069d1ebf1cef147c55c5ebb7aca1d654e6",
+        "unpackedSize": 92882,
+        "fileCount": 8
+      }
     }
   ],
   "index": {

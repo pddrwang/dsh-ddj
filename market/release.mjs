@@ -31,6 +31,76 @@ const run = (cmd, args, opts = {}) => {
 }
 const readJSON = (p) => JSON.parse(readFileSync(p, 'utf8'))
 const writeJSON = (p, v) => writeFileSync(p, JSON.stringify(v, null, 2) + '\n')
+const packageMetaRoot = path.join(MARKET, 'publish')
+const bundleMeta = {
+  'skill-bundle': 'skills',
+  'tool-bundle': 'tools',
+}
+
+function createNpmEnvironment() {
+  const token = process.env.NPM_TOKEN
+  if (!token) return { env: {}, cleanup: () => {} }
+
+  const npmrcDir = mkdtempSync(path.join(tmpdir(), 'ddj-npmrc-'))
+  const npmrc = path.join(npmrcDir, '.npmrc')
+  writeFileSync(npmrc, `//registry.npmjs.org/:_authToken=${token}\nregistry=https://registry.npmjs.org/\n`, { mode: 0o600 })
+  return {
+    env: { NPM_CONFIG_USERCONFIG: npmrc },
+    cleanup: () => rmSync(npmrcDir, { recursive: true, force: true }),
+  }
+}
+
+function registryHasVersion(name, version, env) {
+  try {
+    const output = execFileSync(
+      'npm',
+      ['view', `${name}@${version}`, 'version', '--json', '--registry', 'https://registry.npmjs.org'],
+      { cwd: ROOT, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...env } },
+    ).trim()
+    return output === `"${version}"` || output === version
+  } catch {
+    return false
+  }
+}
+
+function stageForPublish(item, env) {
+  const stage = mkdtempSync(path.join(tmpdir(), 'ddj-pub-'))
+  const archive = path.join(MARKET, 'packages', item.tarball)
+  if (item.kind === 'dsh-plugin' || item.kind === 'mcp-bundle') {
+    run('tar', ['-xzf', archive, '-C', stage, '--strip-components=1'])
+  } else {
+    if (!(item.kind in bundleMeta)) throw new Error(`不支持的包类型：${item.kind}`)
+    run('tar', ['-xzf', archive, '-C', stage])
+    const metaDir = path.join(packageMetaRoot, bundleMeta[item.kind])
+    cpSync(path.join(metaDir, 'package.json'), path.join(stage, 'package.json'))
+    if (existsSync(path.join(metaDir, 'README.md'))) {
+      cpSync(path.join(metaDir, 'README.md'), path.join(stage, 'README.md'))
+    }
+  }
+
+  const pkgPath = path.join(stage, 'package.json')
+  if (!existsSync(pkgPath)) throw new Error(`${item.tarball} 解包后缺少 package.json`)
+  const pkg = readJSON(pkgPath)
+  pkg.name = item.name.startsWith('@local/') ? `@drwdz/${item.id}` : item.name
+  pkg.version = item.version
+  pkg.publishConfig = { access: 'public', registry: 'https://registry.npmjs.org/' }
+  delete pkg.private
+  pkg.license = pkg.license || 'UNLICENSED'
+  writeJSON(pkgPath, pkg)
+
+  if (registryHasVersion(pkg.name, pkg.version, env)) {
+    console.log(`▶ ${pkg.name}@${pkg.version} 已存在，跳过重复发布`)
+    rmSync(stage, { recursive: true, force: true })
+    return { name: pkg.name, version: pkg.version, status: 'already-published' }
+  }
+
+  run('npm', ['publish', '--registry', 'https://registry.npmjs.org', '--access', 'public'], {
+    cwd: stage,
+    env,
+  })
+  rmSync(stage, { recursive: true, force: true })
+  return { name: pkg.name, version: pkg.version, status: 'published' }
+}
 
 // 1) 构建
 run('node', [path.join(MARKET, 'verify-windows.mjs')])
@@ -67,41 +137,27 @@ published.packages = catalog.packages.map((p) => ({
   tarball: p.tarball,
   sha256: p.sha256,
   bytes: p.bytes,
+  registry: { status: PUBLISH ? 'pending' : 'not-published-this-run' },
 }))
-writeJSON(publishedPath, published)
-console.log('▶ market/published.json 已更新')
 
 // 5) npm 发布（可选）
 if (PUBLISH) {
-  const token = process.env.NPM_TOKEN
-  if (!token) {
-    console.error('✗ --publish 需要 NPM_TOKEN 环境变量（npm granular token，勿写入仓库）')
-    process.exit(1)
-  }
-  const npmrc = path.join(mkdtempSync(path.join(tmpdir(), 'ddj-npmrc-')), '.npmrc')
-  writeFileSync(npmrc, `//registry.npmjs.org/:_authToken=${token}\nregistry=https://registry.npmjs.org/\n`, { mode: 0o600 })
+  const npmEnvironment = createNpmEnvironment()
   try {
-    for (const p of catalog.packages.filter((x) => x.kind === 'dsh-plugin')) {
-      const stage = mkdtempSync(path.join(tmpdir(), 'ddj-pub-'))
-      run('tar', ['-xzf', path.join(MARKET, 'packages', p.tarball), '-C', stage, '--strip-components=1'])
-      const pkgPath = path.join(stage, 'package.json')
-      const pkg = readJSON(pkgPath)
-      pkg.name = `@drwdz/${p.id}`
-      pkg.version = p.version
-      pkg.publishConfig = { access: 'public', registry: 'https://registry.npmjs.org/' }
-      delete pkg.private
-      pkg.license = pkg.license || 'UNLICENSED'
-      writeJSON(pkgPath, pkg)
-      run('npm', ['publish', '--registry', 'https://registry.npmjs.org', '--access', 'public'], {
-        cwd: stage, env: { NPM_CONFIG_USERCONFIG: npmrc },
-      })
-      rmSync(stage, { recursive: true, force: true })
+    run('npm', ['whoami', '--registry', 'https://registry.npmjs.org'], { env: npmEnvironment.env })
+    for (const item of catalog.packages) {
+      const result = stageForPublish(item, npmEnvironment.env)
+      const record = published.packages.find((p) => p.name === result.name && p.version === result.version)
+      if (record) record.registry = result
     }
   } finally {
-    rmSync(path.dirname(npmrc), { recursive: true, force: true })
+    npmEnvironment.cleanup()
   }
   console.log('▶ npm 发布完成（新版本约 1–2 分钟后在 registry 生效）')
 }
+
+writeJSON(publishedPath, published)
+console.log('▶ market/published.json 已更新')
 
 // 6) git 推送（可选）
 if (PUSH) {
